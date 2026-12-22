@@ -7,7 +7,7 @@ export function sunAt(ms,lat,lng){
   const H=R*(280.16+360.9856235*d)+lng*R-ra,p=lat*R;
   let alt=Math.asin(Math.sin(p)*Math.sin(dec)+Math.cos(p)*Math.cos(dec)*Math.cos(H))/R;
   const az=(Math.atan2(Math.sin(H),Math.cos(H)*Math.sin(p)-Math.tan(dec)*Math.cos(p))/R+540)%360;
-  if(alt>-1.5)alt+=.0167/Math.tan((alt+10.3/(alt+5.11))*R);           // заломлення біля горизонту
+  if(alt>-4.5){const k=Math.min(1,(alt+4.5)/2.5);alt+=k*k*(3-2*k)*.0167/Math.tan((alt+10.3/(alt+5.11))*R)}   // заломлення біля горизонту, вмикається плавно
   return{az,alt};
 }
 const F=new Intl.DateTimeFormat('en-US',{timeZone:'Europe/Kyiv',hourCycle:'h23',year:'numeric',month:'numeric',day:'numeric',hour:'numeric',minute:'numeric'});
