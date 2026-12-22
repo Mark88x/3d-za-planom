@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>3D-візуалізація за планом</title>
+<meta name="description" content="З плану квартири — 3D-план зверху, вигляд кімнат і прогулянка в браузері."><meta property="og:image" content="https://mark88x.github.io/3d-za-planom/i/top.jpg"><meta property="og:title" content="3D-візуалізація за планом">
+<style>
+:root{--bg:#f4f1ea;--ink:#23231f;--mut:#6d6a60;--acc:#8d4a2c;--line:#d9d3c5}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Segoe UI",system-ui,sans-serif}
+main{max-width:1180px;margin:0 auto;padding:44px 20px 70px}h1{font:600 clamp(32px,5.4vw,58px)/1.08 Georgia,serif;margin:0 0 14px;max-width:14em;text-wrap:balance}
+h2{font:600 27px/1.2 Georgia,serif;margin:64px 0 8px}p{margin:0 0 14px;max-width:62ch}.mut{color:var(--mut)}a{color:var(--acc)}
+.cmp{position:relative;margin-top:26px;aspect-ratio:1/.86;max-height:86vh;background:#fff;overflow:hidden;border:1px solid var(--line);margin-inline:auto;touch-action:pan-y}
+.cmp img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;user-select:none}.cmp .p{clip-path:inset(0 calc(100% - var(--x,42%)) 0 0)}
+.cmp i{position:absolute;top:0;bottom:0;left:var(--x,42%);width:3px;margin-left:-1.5px;background:var(--acc);pointer-events:none}.cmp i::after{content:"‹ ›";position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:var(--acc);color:#fff;font:700 20px/44px sans-serif;width:44px;text-align:center;border-radius:50%}
+.cmp input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:ew-resize;margin:0}.cmp input:focus-visible~i{outline:3px solid var(--ink)}
+.g{display:grid;grid-template-columns:repeat(2,1fr);gap:26px 18px;margin-top:20px}figure{margin:0}figure img{width:100%;display:block;background:#e6e0d3}figcaption{font-size:15px;color:var(--mut);margin-top:7px}.w{grid-column:1/-1}
+ul{padding-left:20px;margin:0 0 14px;max-width:62ch}li{margin:5px 0}.btn{display:inline-block;background:var(--acc);color:#fff;text-decoration:none;padding:12px 22px;margin-top:6px}
+.cmp.r{aspect-ratio:1/.7}table{border-collapse:collapse;width:100%;max-width:640px;margin:14px 0}td{padding:11px 0;border-bottom:1px solid var(--line)}td:last-child{text-align:right;white-space:nowrap;font-weight:600;padding-left:16px}
+@media(max-width:700px){.g{grid-template-columns:1fr}main{padding-top:28px}h2{margin-top:46px}}
+</style></head><body><main>
+<h1>З плану квартири роблю 3D, у якому видно, як там жити</h1>
+<p>Достатньо плану з розмірами: PDF, скрин із сайту забудовника або фото від руки. Стіни, вікна й двері стоять точно за розмірами, меблі підбираю під стиль.</p>
+<div class="cmp"><img src="i/top.jpg" alt="3D-план квартири зверху з меблями"><img class="p" src="i/plan_crop.png" alt="Креслення тієї самої квартири"><input type="range" min="0" max="100" value="42" aria-label="Порівняти креслення і 3D-план"><i></i></div>
+<p class="mut" style="margin-top:10px">Потягніть повзунок: ліворуч креслення, праворуч 3D. <a href="i/plan.png">Креслення з усіма розмірами</a>, 45,7 м².</p>
+<h2>Як з’являється кадр</h2><p>Спершу будую білу модель за розмірами: на ній видно, чи стає диван і чи не тісно біля столу. Потім додаю матеріали та світло.</p>
+<div class="cmp r"><img src="i/living.jpg" alt="Готовий рендер вітальні"><img class="p" src="i/living_clay.jpg" alt="Біла модель тієї самої вітальні"><input type="range" min="0" max="100" value="50" aria-label="Порівняти білу модель і рендер"><i></i></div>
+<h2>Не той колір? Міняю лише його</h2><p>Диван, подушки й стільці інші, а кімната, ракурс і розміри ті самі. Так можна порівняти варіанти до покупки меблів.</p>
+<div class="cmp r"><img src="i/living.jpg" alt="Вітальня з бежевим диваном"><img class="p" src="i/living_var.jpg" alt="Та сама вітальня із зеленим диваном"><input type="range" min="0" max="100" value="50" aria-label="Порівняти два варіанти кольорів"><i></i></div>
+<h2>Інші кімнати цієї квартири</h2><p>Одна модель, різні точки зйомки: та сама лампа й той самий стіл видно з кількох боків.</p>
+<div class="g">
+<figure><img src="i/tv.jpg" alt="Стіна з телевізором і дубовими рейками" loading="lazy"><figcaption>Стіна з телевізором</figcaption></figure>
+<figure><img src="i/kitchen.jpg" alt="Кухня і стіл за скляною перегородкою" loading="lazy"><figcaption>Кухня, стіл і скляна перегородка до холу</figcaption></figure>
+<figure><img src="i/bed.jpg" alt="Спальня" loading="lazy"><figcaption>Спальня, 13,8 м²</figcaption></figure>
+<figure><img src="i/bath.jpg" alt="Санвузол з ванною" loading="lazy"><figcaption>Санвузол, 6,8 м²</figcaption></figure>
+<figure class="w"><img src="i/iso.jpg" alt="Квартира в розрізі під кутом" loading="lazy"><figcaption>Розріз під кутом: зручно показати покупцеві або орендареві</figcaption></figure></div>
+<h2>Можна й пройтися</h2><p>Інша квартира, зібрана так само, відкривається просто в браузері: її можна крутити й обходити кімнати з телефона.</p><a class="btn" href="https://mark88x.github.io/3d-kvartyra/">Відкрити 3D-прогулянку</a>
+<h2>Що потрібно від вас</h2><ul><li>план з розмірами й висота стелі;</li><li>2–3 фото інтер’єрів, які подобаються, або просто опис;</li><li>меблі, які точно мають бути в кадрі.</li></ul>
+<h2>Скільки коштує</h2>
+<table><tr><td>3D-план зверху з меблями</td><td>800 грн</td></tr><tr><td>Одна кімната, 2 ракурси</td><td>900 грн</td></tr><tr><td>Квартира до 50 м²: план зверху, розріз і 5 кадрів</td><td>5 000 грн</td></tr><tr><td>Прогулянка квартирою в браузері</td><td>від 600 грн</td></tr></table>
+<p>Два кола правок уже в ціні. Спершу показую чорновик, платите після нього.</p>
+<p class="mut">Квартира на цій сторінці вигадана, це власний зразок. Змодельовано й відрендерено в Blender.</p>
+</main><script>document.querySelectorAll('.cmp').forEach(c=>{const r=c.querySelector('input'),f=()=>c.style.setProperty('--x',r.value+'%');f();r.addEventListener('input',f)})</script></body></html>
