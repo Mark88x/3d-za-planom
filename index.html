@@ -1,74 +1,53 @@
 <!DOCTYPE html>
 <html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Квартира за планом у 3D</title>
-<meta name="description" content="План квартири 45,7 м² і вигляд кожної кімнати з нього."><meta property="og:type" content="website"><meta property="og:title" content="Квартира за планом у 3D"><meta property="og:description" content="Натисніть камеру на плані й подивіться, що видно з цього місця."><meta property="og:image" content="https://mark88x.github.io/3d-za-planom/i/living.jpg">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;700&display=swap" rel="stylesheet">
-<style>
-:root{color-scheme:light;--ink:#141512;--mut:#676a62;--line:#141512;--red:#e0341b;--green:#38442f}
-*{box-sizing:border-box;min-width:0}html{scroll-behavior:smooth}
-body{margin:0;background:#fff;color:var(--ink);font:17px/1.5 Onest,"Segoe UI",Arial,sans-serif;overflow-x:clip}
-img,video{display:block;max-width:100%}a{color:inherit;text-underline-offset:3px}h1,h2,p,figure{margin:0}
-.w{padding-inline:max(3.2vw,16px)}
-header{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:10px 40px;padding-block:26px 20px}
-h1{font-size:clamp(30px,3.7vw,52px);line-height:1.04;font-weight:700;letter-spacing:-.025em}header p{max-width:36ch;color:var(--mut)}
-h2{font-size:clamp(26px,3vw,42px);line-height:1.08;font-weight:700;letter-spacing:-.02em}
-button{font:500 16px/1 Onest,"Segoe UI",Arial,sans-serif;color:inherit;background:none;border:0;cursor:pointer;min-height:44px;padding:0 16px}
-:focus-visible{outline:3px solid var(--red);outline-offset:2px}
-/* план + кадр */
-.view{display:grid;grid-template-columns:minmax(0,41fr) minmax(0,59fr);border-block:1px solid var(--line)}
-.plan{position:relative;border-right:1px solid var(--line);display:flex;flex-direction:column;background:#fff}
-.sheet{position:relative;aspect-ratio:1/.86}.sheet img{position:absolute;inset:0;width:100%;height:100%;transition:opacity .25s}.sheet .dr{opacity:0}.draw .sheet .dr{opacity:1}
-.sheet svg{position:absolute;inset:0;width:100%;height:100%}.cam{cursor:pointer}.cam path{fill:var(--red);opacity:.2;transition:opacity .15s}.cam circle.b{fill:#fff;stroke:var(--ink);stroke-width:3}.cam circle.h{fill:transparent}.cam text{font:700 19px Onest,Arial;text-anchor:middle;fill:var(--ink);pointer-events:none}
-.cam:hover path{opacity:.45}.cam.on path{opacity:.68}.cam.on circle.b{fill:var(--red);stroke:var(--red)}.cam.on text{fill:#fff}.cam:focus{outline:none}.cam:focus-visible circle.b{stroke:var(--red);stroke-width:6}
-.tg{display:flex;border-top:1px solid var(--line);margin-top:auto}.tg button{flex:1;color:var(--mut)}.tg button+button{border-left:1px solid var(--line)}.tg button[aria-pressed=true]{color:#fff;background:var(--ink)}
-.shot{position:relative;background:#ddd}.shot img{width:100%;height:100%;object-fit:cover;min-height:100%;position:absolute;inset:0}.shot{aspect-ratio:1/.655}
-.cap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 30px;padding-block:13px 0;font-size:16px}.cap b{font-weight:700}.cap span{color:var(--mut)}
-/* біла модель */
-section{padding-top:clamp(56px,8vw,120px)}.two{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:14px 6vw;align-items:end;margin-bottom:26px}.two p{max-width:56ch}
-.cmp{position:relative;aspect-ratio:1/.56;overflow:hidden;touch-action:pan-y}.cmp img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.cmp .p{clip-path:inset(0 calc(100% - var(--x,50%)) 0 0)}
-.cmp i{position:absolute;top:0;bottom:0;left:var(--x,50%);width:2px;margin-left:-1px;background:#fff;pointer-events:none}.cmp i::after{content:"";position:absolute;left:50%;bottom:26px;width:52px;height:52px;margin-left:-26px;border-radius:50%;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 52 52' fill='none' stroke='%23141512' stroke-width='2.5'%3E%3Cpath d='M20 18l-8 8 8 8M32 18l8 8-8 8'/%3E%3C/svg%3E")}
-.cmp input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:ew-resize;margin:0}.cmp input:focus-visible~i{width:6px;background:var(--red)}
-/* кольори */
-.col{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(0,1fr);align-items:stretch}.col figure{position:relative;aspect-ratio:1/.66}.col figure img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:opacity .3s}.col .v{opacity:0}.alt .v{opacity:1}
-.side{padding:clamp(20px,3vw,46px);display:flex;flex-direction:column;justify-content:end;gap:16px;border-block:1px solid var(--line)}.sw{display:flex;gap:10px}.sw button{padding:0;width:74px;height:74px;border:1px solid var(--ink)}.sw button[aria-pressed=true]{box-shadow:0 0 0 3px #fff,0 0 0 6px var(--ink)}
-/* прогулянка */
-.walk{background:var(--green);color:#fff;margin-top:clamp(56px,8vw,120px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,440px);gap:30px 6vw;align-items:center;padding-block:0}.walk div{padding-block:56px}.walk p{max-width:44ch;margin:16px 0 26px}.walk video{width:100%;aspect-ratio:4/5;object-fit:cover}.go{display:inline-flex;align-items:center;min-height:52px;padding:0 26px;background:#fff;color:var(--ink);text-decoration:none;font-weight:700}.go:hover{background:var(--red);color:#fff}
-/* ціни */
-table{border-collapse:collapse;width:100%;margin-top:24px}td{border-top:1px solid var(--line);padding:17px 0;vertical-align:baseline}tr:last-child td{border-bottom:1px solid var(--line)}td:nth-child(1){font-size:clamp(19px,2vw,26px);font-weight:500}td:nth-child(2){color:var(--mut);padding-inline:20px}td:nth-child(3){text-align:right;white-space:nowrap;font-size:clamp(19px,2vw,26px);font-weight:700}
-.end{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 6vw;margin-top:26px}.end p{max-width:56ch}footer{padding-block:44px 40px;color:var(--mut);font-size:15px}
-@media(max-width:820px){.view,.two,.col,.end{grid-template-columns:minmax(0,1fr)}.plan{border-right:0;order:2}.shot{border-bottom:1px solid var(--line);position:sticky;top:0;z-index:2}.walk{grid-template-columns:minmax(0,1fr);gap:0}.walk div{padding-bottom:0}.walk video{margin-bottom:0}.cmp{aspect-ratio:1/.72}td:nth-child(2){display:none}.cam text{font-size:26px}}
-@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
-</style></head><body>
-<header class="w"><h1>Квартира за планом у&nbsp;3D</h1><p>Натисніть камеру на плані, і побачите кімнату з цього місця.</p></header>
-<div class="view" id="v">
-<div class="plan"><div class="sheet"><img src="i/top.jpg" alt="Квартира 45,7 м² зверху, з меблями"><img class="dr" src="i/plan_crop.png" alt="Креслення тієї самої квартири"><svg id="cams" viewBox="-59.7 -49.6 859.4 739.2" role="group" aria-label="Точки зйомки"></svg></div>
-<div class="tg"><button id="t3" aria-pressed="true">3D-план</button><button id="td" aria-pressed="false">Креслення</button></div></div>
-<div class="shot"><img id="ph" src="i/living.jpg" alt="Вітальня"></div></div>
-<div class="cap w"><div><b id="nm">Вітальня</b> <span id="ds"></span></div><span>45,7 м², стеля 2,70 м. <a href="i/plan.png">Креслення з розмірами</a></span></div>
+<title>Квартира за планом: сонце, карта, вид із вікна</title>
+<meta name="description" content="Поставте квартиру на карту й подивіться, коли в ній сонце, що видно з вікна і що є поруч."><meta property="og:type" content="website"><meta property="og:title" content="Квартира за планом: сонце, карта, вид із вікна"><meta property="og:description" content="Поставте квартиру на карту й подивіться, коли в ній сонце, що видно з вікна і що є поруч."><meta property="og:image" content="https://mark88x.github.io/3d-za-planom/i/living_gold.jpg"><meta name="theme-color" content="#8dbbe4">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='12' fill='%23ffc21f'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Geologica:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.0/dist/maplibre-gl.css"><link rel="stylesheet" href="a.css">
+<script src="https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.0/dist/maplibre-gl.js" defer></script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}</script>
+</head><body>
+<div class="sky" aria-hidden="true"><i class="star"></i><i class="sun"></i></div>
+<main>
+<header><nav><b>3D за планом</b><a href="#misce">Карта</a><a href="#vyd">Вид із вікна</a><a href="#tsiny">Ціни</a></nav>
+<h1>Коли у вашій квартирі буде сонце?</h1><p>Тягніть шкалу внизу. Разом із часом змінюються кімнати, вид із вікна й карта.</p></header>
 
-<section><div class="two w"><h2>Спершу стіни й розміри, потім колір</h2><p>Спочатку показую білу модель. На ній видно, чи стає диван і скільки місця лишається біля столу, і переставити меблі ще нічого не коштує.</p></div>
-<div class="cmp"><img src="i/living.jpg" alt="Готовий кадр вітальні" loading="lazy"><img class="p" src="i/living_clay.jpg" alt="Біла модель тієї самої вітальні" loading="lazy"><input id="rg" type="range" min="0" max="100" value="50" aria-label="Біла модель або готовий кадр"><i></i></div></section>
+<section class="top" id="kv">
+<div class="room"><div class="tabs" id="tabs" role="group" aria-label="Кімната"></div><div class="cvw"><canvas id="cv" width="1600" height="1120" role="img" aria-label="Вітальня"></canvas><span id="say"></span></div><div class="sw" id="sw"></div></div>
+<div class="pl"><svg id="dial" viewBox="-350 -400 1440 1440" role="group" aria-label="План квартири й сторони світу"></svg>
+<div class="ph"><div class="seg"><button id="t3" aria-pressed="true">3D-план</button><button id="td" aria-pressed="false">Креслення</button></div><div class="rt"><button id="tl" aria-label="Повернути ліворуч"><svg viewBox="0 0 24 24"><path d="M5 5v6h6M5.6 11a7 7 0 1 1 .6 5"/></svg></button><button id="tr" aria-label="Повернути праворуч"><svg viewBox="0 0 24 24"><path d="M19 5v6h-6M18.4 11a7 7 0 1 0-.6 5"/></svg></button></div></div>
+<p id="az"></p><p id="hrsun"></p></div>
+</section>
 
-<section><div class="col" id="cl"><figure><img src="i/living.jpg" alt="Вітальня зі світлим диваном" loading="lazy"><img class="v" src="i/living_var.jpg" alt="Та сама вітальня із зеленим диваном" loading="lazy"></figure>
-<div class="side"><h2>А якщо диван зелений?</h2><p>Міняю тканину, а кімната лишається та сама. Так простіше вирішити до того, як меблі замовлено.</p><div class="sw"><button id="c0" aria-pressed="true" aria-label="Світлий диван" style="background:#d9d0c0"></button><button id="c1" aria-pressed="false" aria-label="Зелений диван" style="background:#5f6f61"></button></div></div></div></section>
+<section id="misce"><h2>Поставте її на карту</h2><p class="ld">Натисніть будь-який будинок: квартира стане на його фасад і сама повернеться вікнами назовні.</p>
+<div class="mp"><div id="map"></div>
+<div class="ms"><form id="find" role="search"><label for="q">Адреса</label><div><input id="q" type="search" placeholder="Львів, Стрийська 45" autocomplete="off"><button>Знайти</button></div><div id="res" aria-live="polite"></div></form>
+<div class="flr"><span>Поверх</span><button id="fm" aria-label="Нижче">−</button><b id="fl">6</b><button id="fp" aria-label="Вище">+</button><small id="flh"></small></div>
+<div class="gl"><a id="gs" target="_blank" rel="noopener">Google Street View</a><a id="gm" target="_blank" rel="noopener">Супутник Google Maps</a><button id="share">Скопіювати посилання на це місце</button></div></div></div></section>
 
-<div class="walk w"><div><h2>Нею можна походити</h2><p>Це інша квартира. Вона відкривається в браузері з телефона чи комп’ютера: крутите, заходите в кімнати, дивитесь з будь-якого кута.</p><a class="go" href="https://mark88x.github.io/3d-kvartyra/">Зайти у квартиру</a></div><video src="i/tour.mp4" poster="i/tour.jpg" muted loop playsinline autoplay preload="metadata" aria-label="Запис прогулянки 3D-квартирою"></video></div>
+<section id="vyd"><div class="hh"><h2>Що за вікном</h2><div class="seg"><button id="vw" aria-pressed="true">З вікна</button><button id="vo" aria-pressed="false">Збоку</button></div></div>
+<div id="v3w"><canvas id="v3" tabindex="0" aria-label="Вид із вікна, можна крутити стрілками"></canvas><p class="bd">Цей браузер не показує 3D. Відкрийте сторінку в Chrome або на телефоні.</p><div class="vf"><b id="vside"></b><span id="opp"></span></div><small id="vh">Тягніть, щоб роздивитись.</small></div></section>
 
-<section class="w"><h2>Ціни</h2><table>
-<tr><td>План зверху з меблями</td><td>один кадр</td><td>800 грн</td></tr>
-<tr><td>Кімната</td><td>два ракурси</td><td>900 грн</td></tr>
-<tr><td>Квартира до 50 м²</td><td>план, розріз і п’ять кадрів, як тут</td><td>5 000 грн</td></tr>
-<tr><td>Прогулянка в браузері</td><td>посилання, яке можна надіслати</td><td>від 600 грн</td></tr></table>
-<div class="end"><p>Спершу чорновик, оплата після нього. Два кола правок входять у ціну.</p><p>Від вас потрібен план з розмірами (підійде й фото від руки) і кілька фото інтер’єрів, які подобаються.</p></div></section>
-<footer class="w">Квартира вигадана, це мій зразок. <a href="https://www.linkedin.com/in/markiyan-balai">Маркіян Балай, LinkedIn</a></footer>
-<script>{
-const $=i=>document.getElementById(i),C=[['living','Вітальня','20 м² разом із кухнею',84,440,290,60,21],['tv','Вітальня, стіна з телевізором','дубові рейки',372,470,110,70,21],['kitchen','Кухня','скляна перегородка до холу',272,44,120,420,21],['bed','Спальня','13,8 м²',474,346,640,110,18.5],['bath','Санвузол','6,8 м², ванна 170 см',424,632,655,440,17.5]];
-const svg=$('cams');let cur=0;
-function draw(){const k=$('v').classList.contains('draw')?1:.913;svg.innerHTML=C.map((c,i)=>{const X=x=>370+(x-370)*k,Y=y=>320+(y-320)*k,x=X(c[3]),y=Y(c[4]),a=Math.atan2(c[6]-c[4],c[5]-c[3]),f=Math.atan(18/c[7]),R=150,p=s=>`${x+R*Math.cos(a+s*f)} ${y+R*Math.sin(a+s*f)}`;return `<g class="cam${i==cur?' on':''}" data-i="${i}" tabindex="0" role="button" aria-label="${c[1]}"><path d="M${x} ${y}L${p(-1)}A${R} ${R} 0 0 1 ${p(1)}Z"/><circle class="h" cx="${x}" cy="${y}" r="46"/><circle class="b" cx="${x}" cy="${y}" r="21"/><text x="${x}" y="${y+7}">${i+1}</text></g>`}).join('')}
-function pick(i){cur=i;const c=C[i];$('ph').src='i/'+c[0]+'.jpg';$('ph').alt=c[1];$('nm').textContent=c[1];$('ds').textContent=c[2];svg.querySelectorAll('.cam').forEach((g,j)=>g.classList.toggle('on',j==i))}
-const hit=e=>{const g=e.target.closest('.cam');if(g)pick(+g.dataset.i)};svg.addEventListener('click',hit);svg.addEventListener('keydown',e=>{if(e.key=='Enter'||e.key==' '){e.preventDefault();hit(e)}});
-const mode=d=>{$('v').classList.toggle('draw',d);$('t3').setAttribute('aria-pressed',!d);$('td').setAttribute('aria-pressed',d);draw()};$('t3').onclick=()=>mode(false);$('td').onclick=()=>mode(true);
-$('rg').oninput=e=>e.target.parentNode.style.setProperty('--x',e.target.value+'%');
-const col=v=>{$('cl').classList.toggle('alt',v);$('c0').setAttribute('aria-pressed',!v);$('c1').setAttribute('aria-pressed',v)};$('c0').onclick=()=>col(false);$('c1').onclick=()=>col(true);
-draw();pick(0);C.slice(1).forEach(c=>{new Image().src='i/'+c[0]+'.jpg'})
-}</script></body></html>
+<section id="rik"><h2>Скільки сонця за рік</h2><p class="ld">З урахуванням будинків навпроти, поверху й сторони світу. Дерева й погода не враховані.</p>
+<div class="yh"><span></span><div class="yt"><i style="left:0">4:00</i><i style="left:22.2%">8:00</i><i style="left:44.4%">12:00</i><i style="left:66.6%">16:00</i><i style="left:88.8%">20:00</i></div><span class="k0">Вітальня</span><span class="k1">Спальня</span></div><div id="yr"></div><p id="norm" class="ld"></p></section>
+
+<section id="poruch"><h2>Що є поруч</h2><p class="ld" id="nsum">Збираю, що є поруч…</p><ol id="nr"></ol><p class="sm">Час орієнтовний: відстань по прямій з запасом на обхід. Точний шлях відкриє «Маршрут».</p></section>
+
+<section id="yak"><h2>Як із креслення виходить кімната</h2><div class="st3"><figure><img src="i/plan_crop.png" alt="Креслення квартири з розмірами" loading="lazy"><figcaption><b>Креслення.</b> Підійде й фото від руки з розмірами.</figcaption></figure><figure><img src="i/living_clay.jpg" alt="Біла модель вітальні" loading="lazy"><figcaption><b>Біла модель.</b> Видно, чи стає диван. Переставити меблі ще нічого не коштує.</figcaption></figure><figure><img src="i/living.jpg" alt="Готовий кадр вітальні" loading="lazy"><figcaption><b>Готовий кадр.</b> Матеріали, світло, чотири пори дня.</figcaption></figure></div>
+<div class="walk"><video src="i/tour.mp4" poster="i/tour.jpg" muted loop playsinline preload="none" aria-label="Запис прогулянки 3D-квартирою"></video><div><h3>Квартирою можна й походити</h3><p>Інший зразок: заходите в кімнати й дивитесь з будь-якого кута просто в браузері.</p><a class="btn" href="https://mark88x.github.io/3d-kvartyra/">Зайти у квартиру</a></div></div></section>
+
+<section id="tsiny"><h2>Ціни</h2><table>
+<tr><td>План зверху з меблями<small>один кадр</small></td><td>800 грн</td></tr>
+<tr><td>Кімната<small>два ракурси</small></td><td>900 грн</td></tr>
+<tr><td>Квартира до 50 м²<small>план, розріз і п’ять кадрів</small></td><td>5 000 грн</td></tr>
+<tr><td>Сторінка квартири, як ця<small>сонце, карта, вид із вікна й кольори, до готових кадрів</small></td><td>1 500 грн</td></tr>
+<tr><td>Прогулянка в браузері<small>посилання, яке можна надіслати</small></td><td>від 600 грн</td></tr></table>
+<p class="ld">Спершу чорновик, оплата після нього. Два кола правок входять у ціну.</p><a class="btn" href="https://www.linkedin.com/in/markiyan-balai">Написати в LinkedIn</a></section>
+<footer>Квартира вигадана, це зразок. Маркіян Балай. Карта, будинки й заклади: <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>, <a href="https://openfreemap.org">OpenFreeMap</a>. Висоти будинків бувають неточні, рельєф не враховано.</footer>
+</main>
+<div class="dock" role="group" aria-label="Час і дата"><div class="dl1"><b id="clock">14:00</b><span id="sunt"></span><div class="days"><button data-d="now">Сьогодні</button><button data-d="12-21">21 грудня</button><button data-d="3-20">20 березня</button><button data-d="6-21">21 червня</button><input type="date" id="dt" aria-label="Інша дата"></div></div>
+<div class="dl2"><button id="play" aria-pressed="false" aria-label="Програти добу"><svg viewBox="0 0 24 24"><path class="a" d="M8 5l12 7-12 7z"/><path class="b" d="M7 5h4v14H7zM14 5h4v14h-4z"/></svg></button><div class="crv"><svg id="dk" viewBox="0 0 1440 80" preserveAspectRatio="none" aria-hidden="true"></svg><i id="knob"></i><input id="rg" type="range" min="0" max="1439" step="1" aria-label="Час доби"><div id="hrs" aria-hidden="true"></div></div><div class="qk"><button data-t="rise">Схід</button><button data-t="noon">Полудень</button><button data-t="set">Захід</button><button data-t="night">Ніч</button></div></div></div>
+<script type="module" src="js/app.js"></script>
+<script>{const v=document.querySelector('.walk video');if(v&&!matchMedia('(prefers-reduced-motion:reduce)').matches)new IntersectionObserver(([e])=>e.isIntersecting?v.play().catch(()=>{}):v.pause()).observe(v)}</script>
+</body></html>
