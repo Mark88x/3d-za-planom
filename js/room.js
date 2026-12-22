@@ -1,6 +1,6 @@
 // Кімната з живим світлом: шари з Blender (денне світло, лампи, відбите сонце) складаються в браузері, сонце й тіні рахуються за годиною
 import * as T from 'three';
-import {ramp,ss,C} from './sky.js';
+import {ramp,ss,C} from './sky.js?v=4';
 const R=Math.PI/180,WL={x:[.65,3.35],z:[.05,2.38],sh:[.72,1.38,2.62,3.32]},WB={x:[5,6.8],z:[.8,2.38],sh:[5,5.56,6.30,6.82]};
 const INFO={living:[WL,'living'],tv:[WL,'living'],kitchen:[WL,'living'],win:[{...WL,sh:[.72,.96,3.06,3.32]},'living'],bed:[WB,'bed'],bath:[null,null]};
 const OLD={r:[.66,.61,.53],b:[.335,.345,.285],g:[.80,.775,.725],l:[.56,.505,.43]};

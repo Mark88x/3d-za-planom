@@ -1,8 +1,8 @@
 // Район у 3D: справжні контури й висоти з OpenStreetMap, фасади за типом будівлі, дерева на вітрі, птахи, машини
 import * as T from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
-import {pin,segDist} from './geo.js';
-import {skyU,setSky,skyMat,ramp,ss,C} from './sky.js';
+import {pin,segDist} from './geo.js?v=4';
+import {skyU,setSky,skyMat,ramp,ss,C} from './sky.js?v=4';
 const R=Math.PI/180,rnd=s=>{let a=s*4294967296>>>0;return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}};
 const img=s=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>no(Error(s));i.src=s});
 async function atlas(col,al,nx,ny,S,n,smAl){                              // атлас -> масив текстур із маскою в альфі

@@ -1,9 +1,9 @@
 import * as T from 'three';
-import {sunAt,toMs,kyivNow,dayCurve,side,sideIn,hm,dur} from './sun.js';
-import {Geo,segDist} from './geo.js';
-import {World} from './world.js';
-import {Room} from './room.js';
-import {skyU,setSky,stripMat,ss} from './sky.js';
+import {sunAt,toMs,kyivNow,dayCurve,side,sideIn,hm,dur} from './sun.js?v=4';
+import {Geo,segDist} from './geo.js?v=4';
+import {World} from './world.js?v=4';
+import {Room} from './room.js?v=4';
+import {skyU,setSky,stripMat,ss} from './sky.js?v=4';
 const $=i=>document.getElementById(i),A=(q,r=document)=>[...r.querySelectorAll(q)],R=Math.PI/180,calm=matchMedia('(prefers-reduced-motion:reduce)').matches,small=innerWidth<820||matchMedia('(pointer:coarse)').matches,now=kyivNow();
 const esc=t=>t.replace(/[<>&"]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;'}[c])),norm=a=>(a%360+360)%360,cl=(x,a,b)=>Math.max(a,Math.min(b,x));
 const S={D:{y:now.y,m:now.m,d:now.d},min:840,to:840,lat:49.803428,lng:24.007602,az:239,floor:8,room:0,col:{},b:null};
