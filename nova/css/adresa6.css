@@ -8,3 +8,8 @@ body.pg{padding:var(--hd) 0 var(--bt)}#main{max-width:1180px;margin:0 auto}.bk6{
 .f6{max-width:1180px;margin:40px auto 0;padding:16px var(--g) 32px;color:var(--t);border-top:1px solid var(--l);background:none}.skip:not(:focus){position:absolute;left:-9999px}
 #ap{padding-top:0!important;margin-top:0}#ap .ah{padding-top:4px;margin-top:0;align-items:end}.pg section:first-of-type{padding-top:0!important}
 @media(max-width:760px){.pg .v6h nav a{flex:1 1 0!important;width:auto!important;margin:0!important;padding:0!important;position:static!important;float:none!important;font:400 14px/1.35 Commissioner,sans-serif!important}.pg .v6h nav a[aria-current],.pg .v6h nav .zk{font-weight:600!important}}
+
+#main .pn{margin:10px var(--g) 0;color:var(--t);font-size:var(--f4)}
+[data-theme=dark]{--h:#2a2621}[data-theme=dark] body{background:var(--p)}[data-theme=dark] #amap{background:#24211c}[data-theme=dark] #amap canvas{filter:brightness(.74) contrast(1.04)}[data-theme=dark] .hi i{background:#7a7062}[data-theme=dark] .fnd input::placeholder{color:#9a907f}[data-theme=dark] .fnd>div button:hover{background:var(--a);color:#2a2722}[data-theme=dark] .maplibregl-ctrl-group{filter:invert(.88) hue-rotate(180deg)}
+@media print{[data-theme=dark]{--p:#fff;--i:#2a2722;--t:#625a4f;--l:#d8d0c3;--w:#fff}}
+#akey:empty{display:none}

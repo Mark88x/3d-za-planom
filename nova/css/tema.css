@@ -1,0 +1,9 @@
+/* Тема сайту. --d і --dt: темні смуги й текст на них, однакові в обох темах */
+:root{--d:#2a2722;--dt:#f4f1eb;--m:#e9e4da;color-scheme:light}
+[data-theme=dark]{--p:#171512;--i:#f2ede4;--t:#b7ad9e;--l:#3a342d;--w:#211e1a;--m:#24211c;--d:#0d0c0a;--dt:#f2ede4;color-scheme:dark}
+.v6t{display:none}.lt{display:flex;align-items:center;gap:6px}.lg{display:flex}.lg a{min-width:40px;min-height:44px;display:grid;place-items:center;text-decoration:none;color:var(--t);font-size:14px}.lg a:hover{color:var(--i)}.lg [aria-current]{color:var(--i);font-weight:600;box-shadow:inset 0 -2px var(--a)}.tm{width:44px;height:44px;display:grid;place-items:center;color:var(--i)}.tm svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round}.tm:hover{background:var(--w)}
+.v6h nav{margin-left:auto}.v6h .lt{margin-left:14px}.v6h .zk{color:#2a2722!important}.btn{color:#2a2722}.btn.lt{display:inline-flex;color:var(--i)}
+@media(max-width:1080px){.v6h nav a{padding:0 10px}}
+@media(max-width:760px){.v6h .lt{display:none}.hp .v6t{display:flex;align-items:center;justify-content:space-between;height:56px;padding:0 8px 0 var(--g);border-bottom:1px solid var(--l)}.v6t svg{height:20px;width:auto;display:block}.v6t .tm svg{height:20px}.v6h nav a{font-size:13px!important}}
+@media(max-width:760px){.v6h nav a.zk{padding:0!important;margin:0!important;font-size:12px!important;flex:1.05}}
+@media(max-width:760px){.v6h nav a{padding:0!important;min-width:0}}

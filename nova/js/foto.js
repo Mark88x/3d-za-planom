@@ -1,0 +1,13 @@
+// Фото на весь екран: <img data-f="файл без розширення" data-g="група">. Стрілки, свайп, Esc
+import {L,lang} from './lang.js';
+const PL=new Set(['z_plan','bud_plan']);
+let D=null,S,ti,no,pv,nx,G=[],back=null;
+export const src=f=>`i/${PL.has(f)&&lang!='uk'?f+'_'+lang:f}.webp`;
+const at=()=>Math.round(S.scrollLeft/(S.clientWidth||1)),go=(i,b)=>S.scrollTo({left:i*S.clientWidth,behavior:b||(matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth')});
+function mk(){D=document.createElement('dialog');D.id='lb';D.setAttribute('aria-label',L('Фото на весь екран'));D.innerHTML=`<div class="lbs"></div><button type="button" class="ar" data-d="-1" aria-label="${L('Попередній кадр')}"></button><button type="button" class="ar" data-d="1" aria-label="${L('Наступний кадр')}"></button><div class="lbf"><b></b><output></output><button type="button" aria-label="${L('Закрити')}">×</button></div>`;document.body.append(D);
+  S=D.firstChild;ti=D.querySelector('b');no=D.querySelector('output');[pv,nx]=D.querySelectorAll('.ar');pv.onclick=()=>go(at()-1);nx.onclick=()=>go(at()+1);D.querySelector('.lbf button').onclick=()=>D.close();S.onscroll=sy;S.onclick=e=>{if(e.target.tagName!='IMG')D.close()};
+  D.onkeydown=e=>{const d={ArrowLeft:-1,ArrowRight:1}[e.key];if(d){e.preventDefault();go(Math.max(0,Math.min(G.length-1,at()+d)))}};D.onclose=()=>{document.documentElement.style.overflow='';back?.focus({preventScroll:true})};addEventListener('resize',()=>D.open&&go(cur,'instant'))}
+let cur=0;function sy(){const i=at();if(!G[i])return;cur=i;ti.textContent=G[i].t;no.textContent=G.length>1?`${i+1} / ${G.length}`:'';pv.disabled=!i;nx.disabled=i==G.length-1;for(const k of[i-1,i,i+1]){const m=S.children[k]?.firstChild;if(m&&!m.getAttribute('src'))m.src=src(G[k].f)}}
+export function open(list,i=0){if(!D)mk();back=document.activeElement;G=list;S.replaceChildren(...G.map(g=>{const f=document.createElement('figure'),m=new Image();m.alt=g.t;f.append(m);return f}));D.showModal();document.documentElement.style.overflow='hidden';go(i,'instant');cur=i;sy()}
+const all=[...document.querySelectorAll('img[data-f]')],grp=g=>{const o=[];for(const m of all)if(m.dataset.g==g&&!o.some(x=>x.f==m.dataset.f))o.push({f:m.dataset.f,t:m.closest('article')?.querySelector('h3')?`${m.closest('article').querySelector('h3').textContent}: ${m.alt}`:m.alt});return o};
+for(const m of all){if(lang!='uk'&&PL.has(m.dataset.f))m.src=src(m.dataset.f);m.tabIndex=0;m.setAttribute('role','button');m.onclick=()=>{const g=grp(m.dataset.g);open(g,g.findIndex(x=>x.f==m.dataset.f))};m.onkeydown=e=>{if(e.key=='Enter'||e.key==' '){e.preventDefault();m.click()}}}
