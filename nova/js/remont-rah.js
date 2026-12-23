@@ -195,5 +195,5 @@ export function skl(w,C){if(w==='pid'){const k=C.W.pid.jobs.map(j=>j.k);if(k.inc
 /* ——— перевірка чисел людськими словами ——— */
 export function check(r){const e=[],x=(k,v,lo,hi,t)=>{if(!(v>0))e.push([k,`${t}: впишіть число більше за нуль.`]);else if(v>hi){const s=v>=100&&v/100>=lo&&v/100<=hi?v/100:v/10>=lo&&v/10<=hi?v/10:0;e.push([k,`${t} ${fmt(v)} м, це забагато для квартири.${s?` Мабуть, ${fmt(s)} м?`:''}`,s])}else if(v<lo)e.push([k,`${t} ${fmt(v)} м, це замало. Перевірте кому.`])};
   x('a',r.a,.5,20,'Довжина');x('b',r.b,.5,20,'Ширина');x('h',r.h,2,5,'Висота');if(!e.length){const g=geo(r),O=[...r.win,...r.dv,...r.pr];if(O.some(o=>!(o[0]>0&&o[1]>0)))e.push(['win','Розмір вікна чи дверей має бути більший за нуль.']);else if(O.some(o=>o[0]>Math.max(r.a,r.b)+.001))e.push(['win','Вікно чи двері ширші за стіну. Перевірте розмір.']);else if(g.op>=g.full)e.push(['win','Вікна й двері більші за самі стіни. Перевірте їхні розміри.']);else if(O.some(o=>o[1]>r.h+.001))e.push(['win','Отвір вищий за стелю. Перевірте висоту.'])}return e}
-export const fmt=(v,d=2)=>String(+(+v).toFixed(d)).replace('.',',');
+export const fmt=(v,d=2)=>String(+(+v).toFixed(d)).replace('.',',').replace(/^\d{4,}/,x=>x.replace(/\B(?=(\d{3})+$)/g,E));
 export const LIST=[90,92,93,94,98,99,100,101,104];
