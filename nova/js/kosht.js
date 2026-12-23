@@ -35,7 +35,7 @@ export class Kosht{
   lvl(id){return this.own[id]??this.lv}
   /* hid — чого в теперішній розстановці нема (ставить конструктор); fl — лише те, що людина перемкнула сама. У пам'ять браузера йде тільки друге */
   isOn(id){const d=this.D.items[id];return !!d&&!d.no&&!this.hid.has(+id)&&(this.fl[id]??(d.off?0:1))==1}
-  _lines(id){const d=this.D.items[id],L=d?d.L:[];return this.col.g&&CN.g.ids.includes(id)?[...L,{n:'Барвник',o:[{g:'ko1'}],q:1}]:L}
+  _lines(id){const d=this.D.items[id],L=d?d.L:[];return this.col.g&&CN.g.ids.includes(id)?[...L,{n:'Колірування',o:[{g:'ko1'}],q:1}]:L}
   _at(o,lv){return o.length===1?o[0]:o[lv]}
   /* скільки спільного матеріалу треба всім увімкненим предметам; sub — предмет, який рахуємо на іншому рівні або вимкненим */
   _pools(sub){const m={};for(const id of this.ids){const me=sub&&sub.id===id;if(!me&&!this.isOn(id))continue;const lv=me?sub.lv:this.lvl(id),ob=this.ob.get(id);
@@ -80,7 +80,7 @@ export class Kosht{
   reset(){this.lv=1;this.own={};this.fl={};this._ch()}
   text(){const T=this.total(),L=[`Кошторис квартири, рівень «${LN[this.lv].toLowerCase()}», ціни на ${this._d()}`,''];
     for(const r in RM){const a=T.rows.filter(x=>x.room===r&&x.on&&x.sum);if(!a.length)continue;L.push(`${RM[r]}: ${grn(a.reduce((s,x)=>s+x.sum,0))} грн`);
-      for(const x of a){L.push(`${x.pos}. ${x.name}, ${this._q(x.id)}: ${x.approx?'≈ ':''}${grn(x.sum)} грн`);const m=x.lines.find(l=>l.g);if(m){const g=this.D.goods[m.g];L.push(`   ${g.name}, ${g.shop}, ${g.url}`)}}L.push('')}
+      for(const x of a){L.push(`${x.pos}. ${x.name}, ${this._q(x.id)}: ${x.approx?'≈ ':''}${grn(x.sum)} грн`);const g=this._thing(x);if(g)L.push(`   ${g.name}, ${g.shop}${g.match==='ні'?'':', '+g.url}`)}L.push('')}
     L.push(`Матеріали й речі: ${grn(T.mat)} грн`,`Роботи: ${grn(T.work)} грн`,`Разом: ${grn(T.sum)} грн`,'',this._note());return L.join('\n').replace(/\u00a0/g,' ')}
   _d(){return this.D.date.split('-').reverse().join('.')}
   _q(id){const o=this.ob.get(id);return num(o.q)+E+ob_u(o.u)}
@@ -102,17 +102,20 @@ export class Kosht{
     if(a===v||matchMedia('(prefers-reduced-motion:reduce)').matches){this.sv=v;e.textContent=grn(v);return}
     const f=t=>{const k=Math.min(1,Math.max(0,(t-t0)/450));this.sv=k<1?Math.round(a+(v-a)*(1-(1-k)**3)):v;e.textContent=grn(this.sv);if(k<1)this.af=requestAnimationFrame(f)};this.af=requestAnimationFrame(f)}
   _row(r){const d=this.D.items[r.id]||{},o=this.ob.get(r.id),lv=this.own[r.id],sub=[o.u==='м²'||o.u==='м.п.'?'':h(o.size),lv!=null&&lv!==this.lv?'рівень: '+LN[lv].toLowerCase():''].filter(Boolean).join(', ');
-    return `<div class="ks-r${r.on||d.no?'':' off'}${r.id===this.mk?' on':''}" data-id="${r.id}"><button type="button" class="ks-n" data-pick="${r.id}" data-f="p${r.id}"><i>${r.pos}</i><span>${h(r.name)}${sub?`<small>${sub}</small>`:''}</span></button><span class="ks-q">${this._q(r.id)}</span><span class="ks-p">${d.no?'з дому':(r.approx?'≈'+E:'')+grn(r.sum)}</span>${d.no?'<span></span>':`<label class="ks-c"><input type="checkbox" data-on="${r.id}" data-f="c${r.id}"${r.on?' checked':''} aria-label="Рахувати: ${h(r.name)}"></label>`}</div>`}
+    return `<div class="ks-r${r.on||d.no?'':' off'}${r.id===this.mk?' on':''}" data-id="${r.id}"><button type="button" class="ks-n" data-pick="${r.id}" data-f="p${r.id}"><i>${r.pos}</i><span>${h(r.name)}${sub?`<small>${sub}</small>`:''}</span></button><span class="ks-q">${this._q(r.id)}</span><span class="ks-p">${d.no?h(d.nl||'з дому'):(r.approx?'≈'+E:'')+grn(r.sum)}</span>${d.no?'<span></span>':`<label class="ks-c"><input type="checkbox" data-on="${r.id}" data-f="c${r.id}"${r.on?' checked':''} aria-label="Рахувати: ${h(r.name)}"></label>`}</div>`}
   _list(T){let s='<div class="ks-th"><span>Поз.</span><span>Назва</span><span>К-сть</span><span>Ціна, грн</span><span></span></div>';const sum=a=>grn(a.reduce((q,x)=>q+(x.on?x.sum:0),0));
     for(const r in RM){if(this.rm&&this.rm!==r)continue;const a=T.rows.filter(x=>x.room===r&&!this.hid.has(x.id));if(!a.length)continue;const op=this.rm===r||this.open.has(r);
       s+=`<section><h4><button type="button" data-room="${r}" data-f="r${r}" aria-expanded="${op}"${this.rm?' disabled':''}><span>${RM[r]}</span><b>${sum(a)}</b></button></h4>`;
       if(op)for(const g of GO){const c=a.filter(x=>x.group===g);if(c.length)s+=`<div class="ks-g"><span>${GN[g]}</span><b>${sum(c)}</b><label class="ks-c"><input type="checkbox" data-grp="${r}|${g}" data-f="g${r}${g}"${c.some(x=>x.on)?' checked':''} aria-label="Рахувати все: ${GN[g]}, ${RM[r]}"></label></div>`+c.map(x=>this._row(x)).join('')}
       s+='</section>'}
     return s+`<p class="ks-nt">${h(this._note())}</p>`}
-  _lnk(k){const g=this.D.goods[k];return `<a href="${h(g.url)}" target="_blank" rel="noopener">${nb(g.name)}</a>`}
-  _good(k){const g=this.D.goods[k];return `<p>${this._lnk(k)}<small>${nb([g.specs,g.shop].filter(Boolean).join('. '))}, ${pr(g.price)}${E}грн${g.per?' за'+E+g.per:''}</small></p>`}
+  /* посилання лише на товар, який справді схожий на намальований; чорнові матеріали (rough) людина бачить одним рядком без посилань */
+  _lnk(k){const g=this.D.goods[k];return g.match==='ні'?`<span>${nb(g.name)}</span>`:`<a href="${h(g.url)}" target="_blank" rel="noopener">${nb(g.name)}</a>`}
+  _thing(x){const l=x.lines.find(l=>l.g&&!this.D.goods[l.g].rough);return l&&this.D.goods[l.g]}
+  _rough(id){const g=this.ob.get(id).g;return 'Матеріали для '+({floor:'підлоги',wall:'стін',ceil:'стелі'}[g]||'монтажу')}
+  _good(k){const g=this.D.goods[k];if(g.match==='ні')return `<p>${this._lnk(k)}<small>≈${E}${pr(g.price)}${E}грн${g.per?' за'+E+g.per:''}. ${nb(g.why)}</small></p>`;return `<p>${this._lnk(k)}<small>${nb([g.specs,g.shop].filter(Boolean).join('. '))}, ${pr(g.price)}${E}грн${g.per?' за'+E+g.per:''}</small></p>`}
   /* три варіанти: показуємо лише ті рядки, де рівні справді різняться, найвагоміші три */
-  _vars(id,lv){const z=LN.map((_,i)=>this.calc(id,i)),L=this._lines(id),a=L.map((l,i)=>{const r=z.map(c=>c.rows.find(x=>x.i===i&&x.g)),s=r.map(x=>x?.s||0);return {i,g:r.map(x=>x?.g),d:Math.max(...s)-Math.min(...s)}}).filter(x=>x.g.some(Boolean));
+  _vars(id,lv){const z=LN.map((_,i)=>this.calc(id,i)),L=this._lines(id),a=L.map((l,i)=>{const r=z.map(c=>c.rows.find(x=>x.i===i&&x.g)),s=r.map(x=>x?.s||0);return {i,g:r.map(x=>x?.g),d:Math.max(...s)-Math.min(...s)}}).filter(x=>x.g.some(g=>g&&!this.D.goods[g].rough));if(!a.length)return '';
     const df=a.filter(x=>x.g[0]!==x.g[1]||x.g[1]!==x.g[2]);if(!df.length)return `<h5>Схожі товари</h5><div class="ks-v ks-v1">${[...new Set(a.map(x=>x.g[0]))].map(k=>this._good(k)).join('')}<p>Для всіх рівнів тут один варіант.</p></div>`;
     const top=df.sort((x,y)=>y.d-x.d).slice(0,3).sort((x,y)=>x.i-y.i),odd=z[0].sum>=z[1].sum&&L.some(l=>l.p);
     return `<h5>Схожі товари</h5><div role="radiogroup" aria-label="Варіант" class="ks-v">${LN.map((n,i)=>`<div class="${i===lv?'on':''}"><label><input type="radio" name="ks${id}" data-var="${i}" data-f="v${i}"${i===lv?' checked':''}><span>${n}</span><b>${grn(z[i].sum)}</b></label>${top.map(x=>x.g[i]).filter(Boolean).map(k=>this._good(k)).join('')}</div>`).join('')}</div>${odd?'<p class="ks-m">Фарбу, суміші й клей купують на всю квартиру. Якщо змінити рівень лише тут, доведеться відкрити ще одне відро для однієї кімнати, тому вигоди майже немає.</p>':''}`}
@@ -123,7 +126,7 @@ export class Kosht{
     if(o.layers?.length)s+=`<h5>Шари, мм</h5><ol class="ks-la">${o.layers.map((l,i)=>`<li${l.base?' class="b"':''}><i style="height:${Math.min(30,Math.max(3,l.t*.45))}px" data-i="${i%3}"></i><span>${h(l.n)}</span><b>${num(l.t,1)}</b></li>`).join('')}</ol>`;
     s+=this._tip(id,d,lv)+'</div><div class="ks-c2">';
     if(d.no)s+=`<p>${h(d.no)}</p>`;else{s+=this._vars(id,lv);
-      const ln=(t,name)=>{const a=c.rows.filter(x=>x.t===t);return a.length?`<h5>${name}<b>${grn(t==='m'?c.mat:c.work)}${E}грн</b></h5><ul class="ks-k">${a.map(l=>{const g=l.g?this.D.goods[l.g]:this.D.works[l.w];return `<li><div><span>${h(l.n)}</span><b>${grn(l.s)}</b></div><p>${l.f}${l.f2?`;<br>${l.f2}`:''}</p><small>${l.g?this._lnk(l.g)+', '+h(g.shop):`<a href="${h(g.url)}" target="_blank" rel="noopener">${h(g.shop)}</a>, зазвичай ${h(g.range)}${E}грн за${E}${g.unit}`}${g.approx?`. ${nb(g.why)}`:''}</small></li>`}).join('')}</ul>`:''};
+      const ln=(t,name)=>{let a=c.rows.filter(x=>x.t===t);const ro=a.filter(x=>x.g&&this.D.goods[x.g].rough);a=a.filter(x=>!ro.includes(x));return a.length+ro.length?`<h5>${name}<b>${grn(t==='m'?c.mat:c.work)}${E}грн</b></h5><ul class="ks-k">${a.map(l=>{const g=l.g?this.D.goods[l.g]:this.D.works[l.w];return `<li><div><span>${h(l.n)}</span><b>${grn(l.s)}</b></div><p>${l.f}${l.f2?`;<br>${l.f2}`:''}</p><small>${l.g?this._lnk(l.g)+', '+h(g.shop):`<a href="${h(g.url)}" target="_blank" rel="noopener">${h(g.shop)}</a>, зазвичай ${h(g.range)}${E}грн за${E}${g.unit}`}${g.approx?`. ${nb(g.why)}`:''}</small></li>`}).join('')}${ro.length?`<li><div><span>${this._rough(id)}</span><b>${grn(ro.reduce((s,x)=>s+x.s,0))}</b></div><p>${h(cap(ro.map(x=>x.n.toLowerCase()).join(', ')))}</p></li>`:''}</ul>`:''};
       const f=c.rows[0];if(c.rows.length>1||f&&(!f.f.startsWith('1'+E+'шт ×')||this.D.goods[f.g]?.approx))s+=ln('m','Матеріали й речі')+ln('w','Роботи');if(d.use)s+=`<p class="ks-m">${nb(dot(cap(d.use)))}</p>`}
     s+='</div>';if(P.length>1)s+=`<div class="ks-c3"><h5>Деталі</h5><ul class="ks-pt">${P.map(x=>`<li><button type="button" data-part="${h(x.k)}" data-f="k${h(x.k)}"${x.k===k?' aria-current="true"':''}><span>${h(x.n)}</span><small>${nb([x.size,x.mat].filter(Boolean).join(', '))}</small><b>${x.u==='м²'?'':(x.q||1)+E+'шт'}</b></button></li>`).join('')}</ul></div>`;
     return s+'</div>'}
@@ -147,7 +150,7 @@ export class Kosht{
   /* чистий аркуш для друку: окрема таблиця в кінці body, решту сторінки ховає правило друку в kosht.css */
   sheet(){const T=this.total(),own=this.ids.some(id=>this.lvl(id)!==this.lv);let s=`<h1>Кошторис квартири</h1><p>Рівень «${LN[this.lv].toLowerCase()}»${own?', частину позицій вибрано окремо':''}. Ціни на ${this._d()}, гривні.</p><table><thead><tr><th>Поз.</th><th>Назва</th><th>К-сть</th><th>Схожий товар і магазин</th><th>Матеріали</th><th>Роботи</th><th>Разом</th></tr></thead>`;
     for(const r in RM){const a=T.rows.filter(x=>x.room===r&&x.on&&x.sum);if(!a.length)continue;const z=f=>grn(a.reduce((q,x)=>q+x[f],0));
-      s+=`<tbody><tr class="r"><th colspan="4">${RM[r]}</th><td>${z('mat')}</td><td>${z('work')}</td><td>${z('sum')}</td></tr>${a.map(x=>{const m=x.lines.find(l=>l.g),g=m&&this.D.goods[m.g];return `<tr><td>${x.pos}</td><td>${h(x.name)}</td><td>${this._q(x.id)}</td><td>${g?nb(g.name+', '+g.shop):''}</td><td>${grn(x.mat)}</td><td>${x.work?grn(x.work):''}</td><td>${x.approx?'≈'+E:''}${grn(x.sum)}</td></tr>`}).join('')}</tbody>`}
+      s+=`<tbody><tr class="r"><th colspan="4">${RM[r]}</th><td>${z('mat')}</td><td>${z('work')}</td><td>${z('sum')}</td></tr>${a.map(x=>{const g=this._thing(x);return `<tr><td>${x.pos}</td><td>${h(x.name)}</td><td>${this._q(x.id)}</td><td>${g?nb(g.name+', '+g.shop):''}</td><td>${grn(x.mat)}</td><td>${x.work?grn(x.work):''}</td><td>${x.approx?'≈'+E:''}${grn(x.sum)}</td></tr>`}).join('')}</tbody>`}
     return s+`<tbody><tr class="r"><th colspan="4">Уся квартира</th><td>${grn(T.mat)}</td><td>${grn(T.work)}</td><td>${grn(T.sum)}</td></tr></tbody></table><p>${h(this._note())}</p>`}
   print(){document.querySelector('.ks-pr')?.remove();const d=document.createElement('div'),R=document.documentElement.classList;d.className='ks-pr';d.innerHTML=this.sheet();document.body.append(d);R.add('ks-prn');addEventListener('afterprint',()=>setTimeout(()=>{d.remove();R.remove('ks-prn')},1500),{once:true});window.print()}
 }

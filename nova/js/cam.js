@@ -3,17 +3,19 @@
 // щоб схоплена точка лишилась на своєму місці екрана. Нахил, якого просить людина (v.tilt), і справжній (te) різні: біля будинків камера сама стає крутіше, щоб не зайти в стіну.
 // При нахилі 0 кадр збігається з картою MapLibre до пікселя: mapView() і fromMap().
 import * as T from 'three';
+import * as RL from './relief.js';
 const R=Math.PI/180,E=40075016.686,DMIN=40,DMAX=1700,TMAX=82,cl=(x,a,b)=>Math.max(a,Math.min(b,x)),ss=(a,b,x)=>{x=cl((x-a)/(b-a),0,1);return x*x*(3-2*x)},norm=a=>(a%360+360)%360,ang=(a,b)=>((a-b+540)%360+360)%360-180,ex=(k,dt)=>1-Math.exp(-k*dt);
 const tmax=d=>TMAX-14*ss(900,1700,d);                                      // здалеку майже горизонтальний погляд показав би край завантаженого району
 const soft=(x,a,b,s)=>x<a?a-s*(1-Math.exp((x-a)/s)):x>b?b+s*(1-Math.exp((b-x)/s)):x;   // межа, що пружинить під пальцями
 const TAP=6,TAPT=300,MAC=/Mac|iP(hone|ad)/.test(navigator.platform||'');
 
 // чи закривають будинки пряму від a до b (x, y, висота); skip — будинок, який не рахується
+const top_=b=>RL.base(b)+(b.H||b.h),LAND={land:1};   // верх будинку разом із висотою місця; LAND — промінь закрив пагорб
 export function blocked(G,ax,ay,az,bx,by,bz,skip,step=3.5){
   if(!G)return false;const L=Math.hypot(ax-bx,ay-by),hm=tall(G),n=Math.min(140,Math.ceil(L/step));let last=null;
-  for(let i=1;i<n;i++){const t=i/n,z=bz+(az-bz)*t;if(z>hm)return false;const x=bx+(ax-bx)*t,y=by+(ay-by)*t,b=last&&x>=last.bb[0]&&x<=last.bb[2]&&y>=last.bb[1]&&y<=last.bb[3]&&z>(last.H||last.h)?null:G.inside(x,y);if(b){last=b;if(b!=skip&&z<(b.H||b.h))return b}}
+  for(let i=1;i<n;i++){const t=i/n,z=bz+(az-bz)*t;if(z>hm)return false;const x=bx+(ax-bx)*t,y=by+(ay-by)*t,b=last&&x>=last.bb[0]&&x<=last.bb[2]&&y>=last.bb[1]&&y<=last.bb[3]&&z>top_(last)?null:G.inside(x,y);if(b){last=b;if(b!=skip&&z<top_(b))return b}else if(RL.on&&z<RL.h(x,y)-.6)return LAND}
   return false}
-function tall(G){if(G._hn!=G.B.length){let m=12;for(const b of G.B)m=Math.max(m,b.H||b.h);G._hm=m;G._hn=G.B.length}return Math.max(G._hm,0)}
+function tall(G){if(G._hn!=G.B.length){let m=12;for(const b of G.B)m=Math.max(m,top_(b));if(RL.on)m=Math.max(m,RL.range()[1]);G._hm=m;G._hn=G.B.length}return Math.max(G._hm,0)}
 
 // відстань від точки до контуру будинку; всередині контуру 0
 function wall(r,x,y){let m=1e18,c=false;for(let i=0,j=r.length-1;i<r.length;j=i++){const[ax,ay]=r[j],[bx,by]=r[i],dx=bx-ax,dy=by-ay,t=cl(((x-ax)*dx+(y-ay)*dy)/(dx*dx+dy*dy||1),0,1),u=ax+dx*t-x,v=ay+dy*t-y,q=u*u+v*v;if(q<m)m=q;if(by>y!=ay>y&&x<(ax-bx)*(y-by)/(ay-by)+bx)c=!c}return c?0:Math.sqrt(m)}
@@ -21,7 +23,7 @@ function wall(r,x,y){let m=1e18,c=false;for(let i=0,j=r.length-1;i<r.length;j=i+
 export class Cam{
   constructor(world,el,o={}){
     this.w=world;this.el=el;this.small=!!o.small;this.calm=!!o.calm;this.on={};this.v={x:0,y:0,d:300,az:0,tilt:58};this.te=58;this.root=el.parentElement||el;this.scene=o.scene||el.closest?.('#stage')||this.root;
-    this.g=null;this.ga=null;this.gt=null;this.kr=16;this.vel=[0,0];this.hist=[];this.keys=new Set;this.fl=null;this.p=null;this.tc=null;this.was={};this.dragged=false;this.eager=false;this.last=[0,0,0];
+    this.g=null;this.ga=null;this.gt=null;this.kr=16;this.vel=[0,0];this.hist=[];this.keys=new Set;this.fl=null;this.p=null;this.tc=null;this.z0=0;this.was={};this.dragged=false;this.eager=false;this.last=[0,0,0];
     this.q=new T.Matrix4;this.ax=[new T.Vector3,new T.Vector3,new T.Vector3];this._en=true;this._full=false;
     this.pad=[0,0,0,0];this.size();if(window.ResizeObserver)new ResizeObserver(()=>{this.size();this.was.x=NaN}).observe(el);
     this.bind();this.enabled=true}
@@ -39,10 +41,10 @@ export class Cam{
     const k=(Z-h)/(c-ny*s),f=k*(s+ny*c)-d*s,r=k*nx,a=az*R;return[r*Math.cos(a)+f*Math.sin(a),f*Math.cos(a)-r*Math.sin(a)]}
   ground(px,py){const t=this.te*R,ny=(1-py/this.ch*2)*this.tn;if(Math.cos(t)-ny*Math.sin(t)<.004)return null;const o=this.off(px,py);return[this.v.x+o[0],this.v.y+o[1]]}   // точка землі під курсором або null над обрієм
   screen(x,y,z=0,o=[0,0,0]){                                                // світ → пікселі: [x, y, глибина]; глибина ≤ 0 означає «позаду»
-    const{d,az}=this.v,a=az*R,t=this.te*R,s=Math.sin(t),c=Math.cos(t),X=x-this.v.x,Y=y-this.v.y,f=X*Math.sin(a)+Y*Math.cos(a)+d*s,r=X*Math.cos(a)-Y*Math.sin(a),u=z-d*c,w=f*s-u*c,k=this.ch/2/this.tn/(w||1e-6);o[0]=this.cw/2+r*k;o[1]=this.ch/2-(f*c+u*s)*k;o[2]=w;return o}
+    const{d,az}=this.v,a=az*R,t=this.te*R,s=Math.sin(t),c=Math.cos(t),X=x-this.v.x,Y=y-this.v.y,f=X*Math.sin(a)+Y*Math.cos(a)+d*s,r=X*Math.cos(a)-Y*Math.sin(a),u=z-this.z0-d*c,w=f*s-u*c,k=this.ch/2/this.tn/(w||1e-6);o[0]=this.cw/2+r*k;o[1]=this.ch/2-(f*c+u*s)*k;o[2]=w;return o}
   hit(px,py){                                                             // висота того, за що взялись: дах, стіна або земля
     const G=this.G;if(!G||!G.B||!G.B.length)return 0;const{x,y,d,az}=this.v,a=az*R,s=Math.sin(this.te*R),c=Math.cos(this.te*R),tn=this.tn,nx=(px/this.cw*2-1)*tn*this.cw/this.ch,ny=(1-py/this.ch*2)*tn,f=s+ny*c,u=-c+ny*s;if(u>-.02)return 0;
-    const Z=d*c,X=x-Math.sin(a)*d*s,Y=y-Math.cos(a)*d*s,dx=f*Math.sin(a)+nx*Math.cos(a),dy=f*Math.cos(a)-nx*Math.sin(a),l=Math.hypot(dx,dy)||1e-6,hm=tall(G),k1=Z/-u;let k=Math.max(0,(Z-hm)/-u);const st=Math.max(1.5/l,(k1-k)/220);for(;k<k1;k+=st){const b=G.inside(X+dx*k,Y+dy*k),z=Z+u*k;if(b&&z<(b.H||b.h))return z}return 0}
+    const Z=d*c,X=x-Math.sin(a)*d*s,Y=y-Math.cos(a)*d*s,dx=f*Math.sin(a)+nx*Math.cos(a),dy=f*Math.cos(a)-nx*Math.sin(a),l=Math.hypot(dx,dy)||1e-6,hm=tall(G)-this.z0,k1=Z/-u;let k=Math.max(0,(Z-hm)/-u);const st=Math.max(1.5/l,(k1-k)/220);for(;k<k1;k+=st){const b=G.inside(X+dx*k,Y+dy*k),z=Z+u*k;if(b&&z+this.z0<top_(b))return z}return 0}
   hold(P,px,py){const o=this.off(px,py,P[2]);this.v.x=P[0]-o[0];this.v.y=P[1]-o[1]}
   grab(px,py){const h=this.hit(px,py),o=this.off(px,py,h);return[this.v.x+o[0],this.v.y+o[1],h]}
 
@@ -105,11 +107,11 @@ export class Cam{
   setHome(h){this.h={...h}}
   home(ms){return this.h?this.go(this.pose(this.h),ms):Promise.resolve(false)}
   // ракурс на фасад: пробуються різні боки й нахили, виграє той, де видно вікна квартири, стіну навколо й власний дах
-  pose(h){const G=this.G,a=h.az*R,nx=Math.sin(a),ny=Math.cos(a),b=G&&(G.inside(h.x-nx*1.5,h.y-ny*1.5)||G.inside(h.x-nx*3,h.y-ny*3)),H=b?(b.H||b.h):Math.max(9,h.floor*3+2),z=Math.min(H-1,(h.floor-1)*3+1.6);
+  pose(h){const G=this.G,a=h.az*R,nx=Math.sin(a),ny=Math.cos(a),b=G&&(G.inside(h.x-nx*1.5,h.y-ny*1.5)||G.inside(h.x-nx*3,h.y-ny*3)),H=b?(b.H||b.h):Math.max(9,h.floor*3+2),bz=b?RL.base(b):RL.h(h.x,h.y),z=Math.min(H-1,(h.floor-1)*3+1.6);
     let cx=h.x,cy=h.y,sz=40;if(b){const mx=(b.bb[0]+b.bb[2])/2-h.x,my=(b.bb[1]+b.bb[3])/2-h.y,L=Math.hypot(mx,my)||1,k=Math.min(L,14)/L;cx+=mx*k;cy+=my*k;sz=Math.min(78,Math.hypot(b.bb[2]-b.bb[0],b.bb[3]-b.bb[1]))}
     const ar=this.cw/this.ch,Db=cl(Math.max(H*1.7,sz*1.25,52)/(2*this.tn*.62*Math.min(1,ar*.78)),115,430),pt=[[0,0,z,3],[-5,0,z,1],[5,0,z,1],[0,0,Math.max(1.6,z*.45),1],[-9,0,Math.max(1.6,z*.6),.6],[9,0,Math.max(1.6,z*.6),.6],[0,-4,H+.6,.8]].map(q=>[h.x+nx*(.7+q[1])+ny*q[0],h.y+ny*(.7+q[1])-nx*q[0],q[2],q[3]]);let best=null;
-    for(const o of[30,-30,16,-16,44,-44,0,56,-56,66,-66])for(const t of[62,55,68,47,38,28]){const v=norm(h.az+180+o),A=v*R,s=Math.sin(t*R),c=Math.cos(t*R),d=Db+H*.45/c,X=cx+Math.sin(A)*H*.45*s/c,Y=cy+Math.cos(A)*H*.45*s/c,px=X-Math.sin(A)*d*s,py=Y-Math.cos(A)*d*s,pz=d*c;let vis=0;
-      if(G){if(this.top(px,py)>pz-8)continue;for(const q of pt)if(!blocked(G,px,py,pz,q[0],q[1],q[2],q[2]>H?b:null))vis+=q[3]}else vis=8;
+    for(const o of[30,-30,16,-16,44,-44,0,56,-56,66,-66])for(const t of[62,55,68,47,38,28]){const v=norm(h.az+180+o),A=v*R,s=Math.sin(t*R),c=Math.cos(t*R),d=Db+H*.45/c,X=cx+Math.sin(A)*H*.45*s/c,Y=cy+Math.cos(A)*H*.45*s/c,px=X-Math.sin(A)*d*s,py=Y-Math.cos(A)*d*s,pz=d*c+RL.h(X,Y);let vis=0;
+      if(G){if(this.top(px,py)>pz-8)continue;for(const q of pt)if(!blocked(G,px,py,pz,q[0],q[1],q[2]+bz,q[2]>H?b:null))vis+=q[3]}else vis=8;
       const sc=vis-Math.abs(Math.abs(o)-30)/42-Math.abs(t-61)/22+(o>0?.05:0);if(!best||sc>best.sc)best={sc,x:X,y:Y,d,az:v,tilt:t}}
     const{x,y,d,az,tilt}=best||{x:h.x,y:h.y,d:220,az:norm(h.az+205),tilt:50};return{x,y,d:cl(d,DMIN,DMAX),az,tilt}}
   // pad — пікселі, зайняті картками сторінки: [згори, справа, знизу, зліва]. Усі точки в кадрі з полями; маршрут краще видно трохи згори, тому крутий нахил зменшується
@@ -125,17 +127,17 @@ export class Cam{
   fromMap(v,hpx){const G=this.G,[x,y]=G.xy(v.lat,v.lng),C=G.C||E*Math.cos(v.lat*R),m=C/(512*2**v.zoom);this.halt();this.drop();Object.assign(this.v,{x,y,d:m*(hpx||this.ch)/2/this.tn,az:norm(v.bearing||0),tilt:0});this.te=0;this.apply()}
 
   /* ---------- кадр ---------- */
-  top(x,y){if(this.w.top)return this.w.top(x,y)||0;const b=this.G?.inside?.(x,y);return b?b.H||b.h:0}
+  top(x,y){if(this.w.top)return this.w.top(x,y)||0;const b=this.G?.inside?.(x,y);return b?top_(b):RL.h(x,y)}
   // чи вільно камері при нахилі t. Навколо кожного будинку уявний намет: над дахом +6 м, далі від стіни нижче з ухилом 1:2. Тому камера починає підніматись заздалегідь, а не стрибає перед стіною
-  clear(t){const{x,y,d,az}=this.v,a=az*R,s=d*Math.sin(t*R),z=d*Math.cos(t*R),G=this.G;if(z<2.6)return false;if(!G?.grid)return true;const X=x-Math.sin(a)*s+(this.vx||0),Y=y-Math.cos(a)*s+(this.vy||0),q=(tall(G)+6-z)/2+3;if(q<=0)return true;
-    for(let i=Math.floor((X-q)/50);i<=Math.floor((X+q)/50);i++)for(let j=Math.floor((Y-q)/50);j<=Math.floor((Y+q)/50);j++)for(const b of G.grid.get(i+','+j)||[]){const r=((b.H||b.h)+6-z)/2+3;if(r<=0||X<b.bb[0]-r||X>b.bb[2]+r||Y<b.bb[1]-r||Y>b.bb[3]+r)continue;if(wall(b.r[0],X,Y)<r)return false}
+  clear(t){const{x,y,d,az}=this.v,a=az*R,s=d*Math.sin(t*R),z=d*Math.cos(t*R)+this.z0,G=this.G;if(z-this.z0<2.6)return false;if(!G?.grid)return true;const X=x-Math.sin(a)*s+(this.vx||0),Y=y-Math.cos(a)*s+(this.vy||0);if(RL.on&&z<RL.h(X,Y)+9)return false;const q=(tall(G)+6-z)/2+3;if(q<=0)return true;
+    for(let i=Math.floor((X-q)/50);i<=Math.floor((X+q)/50);i++)for(let j=Math.floor((Y-q)/50);j<=Math.floor((Y+q)/50);j++)for(const b of G.grid.get(i+','+j)||[]){const r=(top_(b)+6-z)/2+3;if(r<=0||X<b.bb[0]-r||X>b.bb[2]+r||Y<b.bb[1]-r||Y>b.bb[3]+r)continue;if(wall(b.r[0],X,Y)<r)return false}
     return true}
-  settle(dt){                                                             // справжній нахил: просимий, але над дахами
+  settle(dt){this.z0=RL.h(this.v.x,this.v.y);                            // справжній нахил: просимий, але над дахами
     const u=Math.min(this.v.tilt,tmax(this.v.d));let t=u;if(t>4&&!this.clear(t)){let a=t;while(a>0&&!this.clear(a))a-=3;let b=Math.min(t,a+3);a=Math.max(0,a);for(let i=0;i<6;i++){const m=(a+b)/2;this.clear(m)?a=m:b=m}t=a}
     if(t<u-.01)this.held=true;if(!dt||!this.held){this.te=t;this.tv=0;if(!dt)this.held=t<u-.01}                 // перешкод нема: нахил іде за рукою без відставання
     else{                                                                 // перешкода: пружина без коливань, угору швидко, назад повільно
       const e0=this.te-t,w=e0>0?13:this.gt!==null?13:5,q=Math.exp(-w*dt),k=(this.tv||0)+w*e0,e=(e0+k*dt)*q;this.tv=((this.tv||0)-w*k*dt)*q;this.te=cl(t+e,0,TMAX);if(t>=u-.01&&Math.abs(e)<.03&&Math.abs(this.tv)<.5){this.te=t;this.tv=0;this.held=false}}
-    const a=this.v.az*R,{x,y,d}=this.v;for(let i=0;i<50;i++){const s=d*Math.sin(this.te*R),h=this.top(x-Math.sin(a)*s,y-Math.cos(a)*s);if(!h||d*Math.cos(this.te*R)>h+1.2||this.te<=0)break;this.te=Math.max(0,this.te-1)}}
+    const a=this.v.az*R,{x,y,d}=this.v;for(let i=0;i<50;i++){const s=d*Math.sin(this.te*R),h=this.top(x-Math.sin(a)*s,y-Math.cos(a)*s);if(!h||d*Math.cos(this.te*R)+this.z0>h+1.2||this.te<=0)break;this.te=Math.max(0,this.te-1)}}
   update(dt){dt=Math.min(.05,Math.max(.001,dt||.016));const v=this.v,x0=v.x,y0=v.y;let hold=null;
     if(this.fl){const f=this.fl;f.t+=dt*1000;const k=Math.min(1,f.t/f.ms),e=k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2,[u,d]=f.f(e);v.x=f.a.x+(f.b.x-f.a.x)*u;v.y=f.a.y+(f.b.y-f.a.y)*u;v.d=d;v.az=norm(f.a.az+(f.b.az-f.a.az)*e);v.tilt=f.a.tilt+(f.b.tilt-f.a.tilt)*e;if(k>=1){Object.assign(v,f.b);v.az=norm(f.b.az);this.fl=null;f.done(true)}}
     else{
@@ -153,11 +155,11 @@ export class Cam{
       if(!hold&&(this.vel[0]||this.vel[1])){v.x+=this.vel[0]*dt;v.y+=this.vel[1]*dt;if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].some(k=>K.has(k))||this.sh){const k=Math.exp(-dt*(this.calm?40:4.3));this.vel[0]*=k;this.vel[1]*=k;if(Math.hypot(...this.vel)<v.d*.006)this.vel=[0,0]}}}
     this.settle(dt);if(hold){this.hold(...hold);const H=this.hist,n=performance.now();H.push([v.x,v.y,n]);while(H.length>2&&n-H[0][2]>90)H.shift()}
     {const k=ex(14,dt);this.vx=(this.vx||0)+(cl((v.x-x0)/dt*.17,-16,16)-(this.vx||0))*k;this.vy=(this.vy||0)+(cl((v.y-y0)/dt*.17,-16,16)-(this.vy||0))*k}
-    const w=this.was,ch=w.x!=v.x||w.y!=v.y||w.d!=v.d||w.az!=v.az||w.te!=this.te||w.f!=this.w.orb?.fov;
+    const w=this.was,ch=w.x!=v.x||w.y!=v.y||w.d!=v.d||w.az!=v.az||w.te!=this.te||w.z!=this.z0||w.f!=this.w.orb?.fov;
     if(ch){this.apply();this.on.move?.(v)}else if(this.live&&!this.moving){this.live=false;this.on.end?.()}
     return ch||this.moving}
   apply(){const o=this.w.orb,{x,y,d,az}=this.v,a=az*R,t=this.te*R,s=Math.sin(t),c=Math.cos(t),fx=Math.sin(a),fz=-Math.cos(a),[X,U,F]=this.ax;
-    X.set(Math.cos(a),0,Math.sin(a));U.set(fx*c,s,fz*c);F.set(-fx*s,c,-fz*s);o.up.set(0,1,0);o.quaternion.setFromRotationMatrix(this.q.makeBasis(X,U,F));o.position.set(x-fx*s*d,c*d,-y-fz*s*d);
-    const n=cl(Math.min(d,c*d*2.2)*.02,.6,12),f=6000+d;if(Math.abs(o.near-n)>n*.04||Math.abs(o.far-f)>60){o.near=n;o.far=f;o.updateProjectionMatrix()}o.updateMatrixWorld(true);
-    Object.assign(this.was,{x,y,d,az,te:this.te,f:o.fov});this.w.focus?.(x,y,d)}
+    X.set(Math.cos(a),0,Math.sin(a));U.set(fx*c,s,fz*c);F.set(-fx*s,c,-fz*s);o.up.set(0,1,0);o.quaternion.setFromRotationMatrix(this.q.makeBasis(X,U,F));o.position.set(x-fx*s*d,c*d+this.z0,-y-fz*s*d);
+    const n=cl(Math.min(d,c*d*2.2)*.02,.6,12),f=(RL.on?15000:6000)+d;if(Math.abs(o.near-n)>n*.04||Math.abs(o.far-f)>60){o.near=n;o.far=f;o.updateProjectionMatrix()}o.updateMatrixWorld(true);
+    Object.assign(this.was,{x,y,d,az,te:this.te,z:this.z0,f:o.fov});this.w.focus?.(x,y,d)}
 }

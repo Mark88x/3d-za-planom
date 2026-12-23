@@ -7,3 +7,4 @@ body.pg{padding:var(--hd) 0 var(--bt)}#main{max-width:1180px;margin:0 auto}.bk6{
 .am{border:1px solid var(--l);margin:0 var(--g)}#amap{height:min(52svh,460px)}.asc{margin:20px var(--g) 0;border:1px solid var(--l);background:var(--l)}.it,.ck,.lv3{border-top:1px solid var(--l)!important}.sc{padding-top:40px;border:0}
 .f6{max-width:1180px;margin:40px auto 0;padding:16px var(--g) 32px;color:var(--t);border-top:1px solid var(--l);background:none}.skip:not(:focus){position:absolute;left:-9999px}
 #ap{padding-top:0!important;margin-top:0}#ap .ah{padding-top:4px;margin-top:0;align-items:end}.pg section:first-of-type{padding-top:0!important}
+@media(max-width:760px){.pg .v6h nav a{flex:1 1 0!important;width:auto!important;margin:0!important;padding:0!important;position:static!important;float:none!important;font:400 14px/1.35 Commissioner,sans-serif!important}.pg .v6h nav a[aria-current],.pg .v6h nav .zk{font-weight:600!important}}

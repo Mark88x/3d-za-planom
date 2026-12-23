@@ -2,6 +2,7 @@
 // Кожна літера — один інстанс, а все про напис (місце, напрям, вигин дороги, межі розміру, розворот) лежить у маленькій текстурі: розмір рахує відеокарта, літери самі лягають уздовж вигину.
 // Заклади й зупинки — звичайні кнопки HTML: що показати, вирішується раз на кілька кадрів і з запасом на передумування, щоб підписи не блимали; місце на екрані оновлюється щокадру.
 import * as T from 'three';
+import * as RL from './relief.js';
 import {blocked} from './cam.js';
 const R=Math.PI/180,cl=(x,a,b)=>Math.max(a,Math.min(b,x)),ss=(a,b,x)=>{x=cl((x-a)/(b-a),0,1);return x*x*(3-2*x)},LAYER=5,FONT='Commissioner';
 const RW={motorway:15,trunk:14,primary:12,secondary:10.5,tertiary:8.5,minor:6.5,service:4,path:4},RANK={motorway:6,trunk:6,primary:5,secondary:4,tertiary:3,minor:2,service:.6,path:.5};
@@ -24,13 +25,23 @@ class Glyphs{                                                           // у ч
 }
 
 /* ---------- шар пласких написів ---------- */
-const VS=`attribute vec4 gp,gu;attribute vec2 gi;uniform highp sampler2D tL;uniform float vh,px0,px1,fd,nr;uniform vec3 fc,fg;varying vec2 vu;varying float va,vk,vt;
+const VS=RL.GL+RL.GB+`attribute vec4 gp,gu;attribute vec2 gi;uniform highp sampler2D tL;uniform float vh,px0,px1,fd,nr;uniform vec3 fc,fg;varying vec2 vu;varying float va,vk,vt;
 void main(){int i=int(gi.x+.5);vec4 a=texelFetch(tL,ivec2(i,0),0),b=texelFetch(tL,ivec2(i,1),0),c=texelFetch(tL,ivec2(i,2),0);vk=gi.y;vt=c.z;vu=gu.xy+gu.zw*vec2(position.x,1.-position.y);va=0.;
+
+#ifdef GR
+b.z+=rl(vec2(a.x,-a.y));
+#endif
 vec4 m=viewMatrix*vec4(a.x,b.z,-a.y,1.);float dep=-m.z,k=2.*dep/(projectionMatrix[1][1]*vh),tl=1.-abs(viewMatrix[1][2]);float em=clamp(mix(px0,px1,tl)*k,b.w,b.x);
 if(c.y<.01||dep<2.){gl_Position=vec4(2.,2.,2.,1.);return;}
 va=c.y*smoothstep(8.2,10.4,em/k)*(1.-smoothstep(b.y,b.y*1.13+.01,em))*(1.-smoothstep(fd*.72,fd,dep))*smoothstep(.1,.17,(cameraPosition.y-b.z)/distance(cameraPosition,vec3(a.x,b.z,-a.y)));if(nr>0.)va*=1.-smoothstep(nr*.8,nr,distance(a.xy,fc.xy));va*=fc.z*pow(1.-(fg.x>0.?1.-exp(-fg.x*fg.x*dep*dep):smoothstep(fg.y,fg.z,dep)),.8);if(va<.004){gl_Position=vec4(2.,2.,2.,1.);return;}
 float s=c.x*gp.x*em,q=a.w,h=q*s,th=a.z+h;vec2 T=vec2(cos(a.z),sin(a.z)),N=vec2(-T.y,T.x),p=a.xy+(abs(h)<1e-3?T*s+N*(h*s*.5):T*(sin(h)/q)+N*((1.-cos(h))/q));vec2 t=vec2(cos(th),sin(th))*c.x,n=vec2(-t.y,t.x);
-p+=(t*(position.x-.5)*2.*gp.z+n*((position.y-.5)*2.*gp.w+gp.y))*em;gl_Position=projectionMatrix*viewMatrix*vec4(p.x,b.z,-p.y,1.);}`;
+p+=(t*(position.x-.5)*2.*gp.z+n*((position.y-.5)*2.*gp.w+gp.y))*em;
+#ifdef GR
+gl_Position=rlB(viewMatrix*vec4(p.x,rl(vec2(p.x,-p.y)),-p.y,1.));
+#else
+gl_Position=projectionMatrix*viewMatrix*vec4(p.x,b.z,-p.y,1.);
+#endif
+}`;
 // без TONE_MAPPING малюємо в лінійний буфер постобробки: там змішування інше, літери товщали б, а облямівка блідла, тому прозорість підправлено
 const FS=`uniform sampler2D tG;uniform float gain,halo,op,bias;uniform vec3 ink,hal,hot;varying vec2 vu;varying float va,vk,vt;
 void main(){vec4 g=texture2D(tG,vu,bias);float a=vk>.5?g.r:clamp(g.g*1.35,0.,1.)*halo;a*=va*op;if(a<.004)discard;
@@ -44,8 +55,8 @@ gl_FragColor=vec4((vk>.5?mix(ink,hot,vt):hal)*gain,a);
 class Flat{
   constructor(scene,gl,o){this.gl=gl;this.s=scene;this.L=[];
     const g=this.g=new T.InstancedBufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute([0,0,0,1,0,0,1,1,0,0,1,0],3));g.setIndex([0,1,2,0,2,3]);g.instanceCount=0;
-    const v=x=>({value:x}),m=this.m=new T.ShaderMaterial({vertexShader:VS,fragmentShader:FS,side:T.DoubleSide,depthWrite:false,depthTest:!!o.depth,transparent:!!o.depth,blending:T.CustomBlending,blendSrc:T.SrcAlphaFactor,blendDst:T.OneMinusSrcAlphaFactor,blendSrcAlpha:T.ZeroFactor,blendDstAlpha:T.OneFactor,
-      uniforms:{tL:v(null),tG:v(gl.t),vh:v(800),px0:v(o.px[0]),px1:v(o.px[1]),fd:v(2000),nr:v(o.near||0),fc:v(new T.Vector3(0,0,1)),fg:v(new T.Vector3(0,1e6,2e6)),gain:v(1),halo:v(o.halo),op:v(o.op),bias:v(-.6),ink:v(new T.Color(1,1,1)),hal:v(new T.Color('#1b1a18')),hot:v(new T.Color('#ffc65a'))}});
+    const v=x=>({value:x}),m=this.m=new T.ShaderMaterial({vertexShader:VS,fragmentShader:FS,side:T.DoubleSide,depthWrite:false,transparent:!!o.depth,defines:o.depth?{}:{GR:1},blending:T.CustomBlending,blendSrc:T.SrcAlphaFactor,blendDst:T.OneMinusSrcAlphaFactor,blendSrcAlpha:T.ZeroFactor,blendDstAlpha:T.OneFactor,
+      uniforms:{...RL.U,tL:v(null),tG:v(gl.t),vh:v(800),px0:v(o.px[0]),px1:v(o.px[1]),fd:v(2000),nr:v(o.near||0),fc:v(new T.Vector3(0,0,1)),fg:v(new T.Vector3(0,1e6,2e6)),gain:v(1),halo:v(o.halo),op:v(o.op),bias:v(-.6),ink:v(new T.Color(1,1,1)),hal:v(new T.Color('#1b1a18')),hot:v(new T.Color('#ffc65a'))}});
     if(o.depth){m.polygonOffset=true;m.polygonOffsetFactor=-2;m.polygonOffsetUnits=-4}
     const M=this.M=new T.Mesh(g,m);M.frustumCulled=false;M.renderOrder=o.order;M.layers.set(LAYER);M.visible=false;M.matrixAutoUpdate=false;M.raycast=()=>{};scene.add(M)}
   // написи: {x,y,a — кут, k — кривина, max, hide, z, min, g — {len,L} від Glyphs.run}. Спершу всі облямівки, потім усі літери: інакше облямівка сусіда лягла б на літеру
@@ -90,7 +101,7 @@ function*numbers(G,gl,cx,cy,rad,top){
     const c=Math.abs(s)>1?[mx/s/3,my/s/3]:[(b.bb[0]+b.bb[2])/2,(b.bb[1]+b.bb[3])/2],own=(x,y)=>G.inside(x,y)==b,seen=new Set();
     for(const q of N){const t=q.t.replace(/\s+/g,'');if(t.length>7||seen.has(t))continue;seen.add(t);let P=null;if(N.length==1&&own(...c))P=c;else for(const e of[.5,.35,.2,.7,0]){const x=q.x+(c[0]-q.x)*e*(N.length>1?.5:1),y=q.y+(c[1]-q.y)*e*(N.length>1?.5:1);if(own(x,y)){P=[x,y];break}}if(!P)P=[q.x,q.y];
       const room=(ux,uy)=>{let m=0;for(const d of[-1,1]){let k=1;while(k<14&&own(P[0]+ux*k*d,P[1]+uy*k*d))k++;m+=k-1}return m},A=room(ax,ay),C=room(-ay,ax);gl.need(t);const g=gl.run(t,.02),em=Math.min(7,Math.max(A,C)*.82/g.len,Math.min(A,C)*.8);if(em<1.1)continue;
-      const z=Math.max(b.H||b.h,top(P[0],P[1])||0)+(b.k=='house'?.9:0)+.35;o.push({key:t+'|'+Math.round(P[0])+'|'+Math.round(P[1]),x:P[0],y:P[1],a:Math.atan2(ay,ax),A0:Math.atan2(ay,ax),sq:Math.min(A,C)*.86>g.len*em,k:0,g,max:em,min:Math.min(1.1,em),hide:99,z})}}
+      const z=Math.max(RL.base(b)+(b.H||b.h),top(P[0],P[1])||-1e9)+(b.k=='house'?.9:0)+.35;o.push({key:t+'|'+Math.round(P[0])+'|'+Math.round(P[1]),x:P[0],y:P[1],a:Math.atan2(ay,ax),A0:Math.atan2(ay,ax),sq:Math.min(A,C)*.86>g.len*em,k:0,g,max:em,min:Math.min(1.1,em),hide:99,z})}}
   return o}
 
 /* ---------- кнопки ---------- */
@@ -154,8 +165,8 @@ export class Labels{
     this.fn.m.uniforms.fc.value.set(v.x,v.y,1-ss(300,360,v.d));this.fs.m.uniforms.fc.value.set(v.x,v.y,1);this.turn(this.fs,dt);if(v.d<370)this.turn(this.fn,dt,true)}
   turn(f,dt,num){                                                        // розворот до читача: напис гасне, перевертається й з'являється; з запасом, щоб не метушився на межі. Щокадру чверть написів, а ті, що міняються, усі
     const{x,y,d,az}=this.cam.v,te=this.cam.te,L=f.L,A=f.act??=new Set,key=x+az*7+te*31+d*3+y*13;if(!dt||f.key!=key){f.key=key;f.left=4}else if(f.left>0)f.left--;if(!f.left&&!A.size)return;
-    const a=az*R,t=te*R,s=Math.sin(t),c=Math.cos(t),sa=Math.sin(a),ca=Math.cos(a),Z=d*c,X0=x-sa*d*s,Y0=y-ca*d*s,ph=f.ph=((f.ph||0)+1)&3,st=dt?4:1,D=f.D;
-    for(let i=dt?ph:0;i<L.length;i+=st){const l=L[i],X=l.x-X0,Y=l.y-Y0,w=(X*sa+Y*ca)*s+(Z-l.z||Z)*c;if(!l.f||w>0||!dt){const r=X*ca-Y*sa,ux=Math.cos(l.a),uy=Math.sin(l.a),dr=ux*ca-uy*sa,dw=(ux*sa+uy*ca)*s,q=(dr*Math.abs(w)-r*dw)/(Math.abs(w)||1);
+    const a=az*R,t=te*R,s=Math.sin(t),c=Math.cos(t),sa=Math.sin(a),ca=Math.cos(a),Z=d*c+(this.cam.z0||0),X0=x-sa*d*s,Y0=y-ca*d*s,ph=f.ph=((f.ph||0)+1)&3,st=dt?4:1,D=f.D;
+    for(let i=dt?ph:0;i<L.length;i+=st){const l=L[i],X=l.x-X0,Y=l.y-Y0,w=(X*sa+Y*ca)*s+(Z-(l.z??(l.gz??=RL.h(l.x,l.y))))*c;if(!l.f||w>0||!dt){const r=X*ca-Y*sa,ux=Math.cos(l.a),uy=Math.sin(l.a),dr=ux*ca-uy*sa,dw=(ux*sa+uy*ca)*s,q=(dr*Math.abs(w)-r*dw)/(Math.abs(w)||1);
         if(num&&l.sq){const qa=k=>Math.cos(k)*ca-Math.sin(k)*sa,b0=qa(l.a);if(!l.f||b0<.6){let b=l.a,m=-2;for(let k=0;k<4;k++){const e=l.A0+k*Math.PI/2,z=qa(e);if(z>m){m=z;b=e}}if(!l.f){l.a=b;l.f=1;D[i*4+2]=b;f.dirty=true}else if(m>b0+.12)l.to=b}}
         else{const g=q>=0?1:-1;if(!l.f)l.f=g;else if(g!=l.f&&Math.abs(q)>.13)l.tg=g;else if(g==l.f)l.tg=0}}
       if(l.tg||l.to!==undefined||l.v<1)A.add(i);if(!dt)f.put(i)}
@@ -168,15 +179,15 @@ export class Labels{
   hov(px,py){const s=px===undefined?null:this.street(px,py),b=s&&s._;if(this.hl!=b){if(this.hl)this.hl.hot=0;if(b)b.hot=1;this.hl=b;this.fs?.L.length&&this.fs.L.forEach((l,i)=>this.fs.put(i));this.fs?.flush()}return s}
 
   /* ---------- заклади: вибір порціями, місце щокадру ---------- */
-  anchor(q){const b=q.b;return b?(b.H||b.h)+(b.k=='house'?2.2:.3):0}
+  anchor(q){const b=q.b;return b?RL.base(b)+(b.H||b.h)+(b.k=='house'?2.2:.3):RL.h(q.x,q.y)}
   html(v,t0){
     const c=this.cam,W=this.W,H=this.H;if(!W)return;if(this.h)this.homeAt(v,t0);const o=this.o3,mv=c.moving;
     if(this.wait);
     else if(this.ph==0&&(t0-(this.te||0)>(mv?160:320)||this.quick)&&this.changed(v)){this.te=t0;const L=[],R0=Math.min(1700,v.d*2.3+160),lo=v.d>900?400:v.d>450?115:0,m=this.shown,X=v.x,Y=v.y;
       for(const q of this.it.values()){const dx=q.x-X,dy=q.y-Y,D=Math.hypot(dx,dy),s=q.pri>9e4;if(!s&&(D>R0||q.pri<lo))continue;const z=this.anchor(q);c.screen(q.x,q.y,z,o);if(o[2]<8||o[0]<6||o[0]>W-6||o[1]<30||o[1]>H+4)continue;const far=o[2]/v.d;if(!s&&far>2.5)continue;L.push([q,q.pri-D/v.d*110-(far>1.5?(far-1.5)*160:0)+(m.has(q.k)?90:0),o[0],o[1],z,o[2]])}
       L.sort((a,b)=>b[1]-a[1]);L.length=Math.min(L.length,this.small?26:46);this.L=L;this.li=0;this.ph=1}
-    else if(this.ph==1){const L=this.L,a=v.az*R,t=c.te*R,X=v.x-Math.sin(a)*Math.sin(t)*v.d,Y=v.y-Math.cos(a)*Math.sin(t)*v.d,Z=v.d*Math.cos(t),st=this.stamp;let n=0;
-      while(this.li<L.length){const e=L[this.li++],q=e[0];if(q.pri>9e4){q.occ=0;continue}if(q.osee!=st){const b=!!blocked(this.G,X,Y,Z,q.x,q.y,Math.max(3,e[4]),q.b,4.5);q.occ=b?Math.min(3,q.occ+1):0;q.osee=mv?-1:st;n++;if(performance.now()-t0>.75)break}}
+    else if(this.ph==1){const L=this.L,a=v.az*R,t=c.te*R,X=v.x-Math.sin(a)*Math.sin(t)*v.d,Y=v.y-Math.cos(a)*Math.sin(t)*v.d,Z=v.d*Math.cos(t)+(c.z0||0),st=this.stamp;let n=0;
+      while(this.li<L.length){const e=L[this.li++],q=e[0];if(q.pri>9e4){q.occ=0;continue}if(q.osee!=st){const b=!!blocked(this.G,X,Y,Z,q.x,q.y,Math.max(RL.h(q.x,q.y)+3,e[4]),q.b,4.5);q.occ=b?Math.min(3,q.occ+1):0;q.osee=mv?-1:st;n++;if(performance.now()-t0>.75)break}}
       if(this.li>=L.length)this.ph=2}
     else if(this.ph==2){if(this.choose(v)!==false)this.ph=0;if(this.quick&&!this.job)this.quick--}
     for(const[k,s]of this.shown){if(k=='home')continue;if(s.out){if(t0>s.out){s.e.remove();this.shown.delete(k)}continue}const q=s.q;c.screen(q.x,q.y,s.z,o);if(o[2]<4||o[0]<-60||o[0]>W+60||o[1]<-20||o[1]>H+90){this.bye(k);continue}this.move(s,o,mv)}
@@ -199,7 +210,7 @@ export class Labels{
   // «Ваша квартира»: ніжка тримається за вікно, а коли фасад відвернувся або його закрили — за край даху над ним
   homeAt(v,t0){let s=this.shown.get('home');const h=this.h,G=this.G,c=this.cam,o=this.ho??=[0,0,0];if(!s){s=this.make('home');s.h=20;s.w=0;s.e.style.setProperty('--h',20);s.e.style.setProperty('--x',0);s.e.style.zIndex=7;s.e.lastChild.innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${HM}"/></svg><em class="nm" style="font-style:normal">Ваша квартира</em>`;s.e.setAttribute('aria-label','Ваша квартира: повернутись до неї');this.shown.set('home',s)}
     if(!s.w){this.k.font=`500 15px ${FONT},sans-serif`;s.w=this.k.measureText('Ваша квартира').width+46;s.fw=this.ok}else if(this.ok&&!s.fw)s.w=0;
-    const a=h.az*R,nx=Math.sin(a),ny=Math.cos(a),wz=(h.floor-1)*3+2.9;if(G&&(!this.ht||t0-this.ht>210||this.hz===undefined)){this.ht=t0;const b=G.inside(h.x-nx*1.5,h.y-ny*1.5)||G.inside(h.x-nx*3,h.y-ny*3),A=v.az*R,q=c.te*R,X=v.x-Math.sin(A)*Math.sin(q)*v.d,Y=v.y-Math.cos(A)*Math.sin(q)*v.d,Z=v.d*Math.cos(q),face=(X-h.x)*nx+(Y-h.y)*ny>2,see=face&&!blocked(G,X,Y,Z,h.x+nx*.8,h.y+ny*.8,wz,null,4);this.roof=b?Math.max(wz,(b.H||b.h)+.5):wz;s.no=(s.no||0)*(see?0:1)+(see?0:1);const to=see||s.no<2&&this.hz!==undefined&&this.hto==wz?wz:this.roof;this.hto=to;if(this.hz===undefined)this.hz=to}
+    const a=h.az*R,nx=Math.sin(a),ny=Math.cos(a),bz=h.bz??=RL.base(G&&(G.inside(h.x-nx*1.5,h.y-ny*1.5)||G.inside(h.x-nx*3,h.y-ny*3))),wz=(h.floor-1)*3+2.9+bz;if(G&&(!this.ht||t0-this.ht>210||this.hz===undefined)){this.ht=t0;const b=G.inside(h.x-nx*1.5,h.y-ny*1.5)||G.inside(h.x-nx*3,h.y-ny*3),A=v.az*R,q=c.te*R,X=v.x-Math.sin(A)*Math.sin(q)*v.d,Y=v.y-Math.cos(A)*Math.sin(q)*v.d,Z=v.d*Math.cos(q)+(c.z0||0),face=(X-h.x)*nx+(Y-h.y)*ny>2,see=face&&!blocked(G,X,Y,Z,h.x+nx*.8,h.y+ny*.8,wz,null,4);this.roof=b?Math.max(wz,bz+(b.H||b.h)+.5):wz;s.no=(s.no||0)*(see?0:1)+(see?0:1);const to=see||s.no<2&&this.hz!==undefined&&this.hto==wz?wz:this.roof;this.hto=to;if(this.hz===undefined)this.hz=to}
     const z=this.hz??wz,e=(this.hto??wz)-z;this.hz=Math.abs(e)<.05?this.hto??wz:z+e*.16;c.screen(h.x,h.y,this.hz,o);const ok=o[2]>6&&o[0]>-40&&o[0]<this.W+40&&o[1]>34&&o[1]<this.H+20;
     if(!ok){if(!s.hid){s.hid=1;s.e.classList.remove('on')}s.o=null;return}s.o=o;if(s.hid||s.nw){s.hid=s.nw=0;const d=s.e;requestAnimationFrame(()=>d.classList.add('on'))}this.move(s,o,c.moving)}
   stats(){return{ms:+this.ms.toFixed(2),peak:+(this.pk||0).toFixed(2),streets:this.fs?.L.length||0,nums:this.fn?.L.length||0,glyphs:(this.fs?.g.instanceCount||0)+(this.fn?.g.instanceCount||0),places:this.it.size,shown:[...this.shown.values()].filter(s=>!s.out).length}}

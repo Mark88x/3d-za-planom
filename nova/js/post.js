@@ -9,7 +9,7 @@ const VS='void main(){gl_Position=vec4(position.xy,0.,1.);}',lum=c=>c.r*.2126+c.
 const DEP=`uniform sampler2D tD;uniform vec2 uZ;uniform ivec2 uL;uniform vec4 uV,uU;
 float D(ivec2 p){return texelFetch(tD,min(p,uL),0).r;}
 void main(){ivec2 p=ivec2(gl_FragCoord.xy)*K;float d=1.;for(int j=0;j<K;j+=J)for(int i=0;i<K;i+=J)d=min(d,D(p+ivec2(i,j)));
-float z=uZ.x/(uZ.y-d);vec3 v=vec3(gl_FragCoord.xy*uV.xy+uV.zw,-1.);float k=dot(uU.xyz,v);if(k<0.&&uU.w>0.)z=min(z,-uU.w/k);
+float z=uZ.x/(uZ.y-d);vec3 v=vec3(gl_FragCoord.xy*uV.xy+uV.zw,-1.);
 gl_FragColor=vec4(z,0.,0.,1.);}`;
 
 /* ---------- затінення: GTAO у просторі камери, нормаль відновлено з глибини з того боку, де поверхня продовжується ---------- */
@@ -71,7 +71,7 @@ vec3 glow(vec2 p){vec2 q=p-.5,i=floor(q),f=q-i,f2=f*f,f3=f2*f;vec2 w0=(1.-f)*(1.
 return(B(a.x,a.y)*g0.x+B(b.x,a.y)*g1.x)*g0.y+(B(a.x,b.y)*g0.x+B(b.x,b.y)*g1.x)*g1.y;}
 void main(){vec2 fc=gl_FragCoord.xy-uO;ivec2 p=ivec2(fc);vec3 c=texelFetch(tC,p,0).rgb;c=max(c,vec3(0.));float a=1.;
 #ifdef AO
-float z=uZ.x/(uZ.y-texelFetch(tD,p,0).r);vec3 v=vec3(fc*uV.xy+uV.zw,-1.);float t=dot(uU.xyz,v);if(t<0.&&uU.w>0.)z=min(z,-uU.w/t);
+float z=uZ.x/(uZ.y-texelFetch(tD,p,0).r);vec3 v=vec3(fc*uV.xy+uV.zw,-1.);
 if(uQ.x>0.&&z<uF.y){vec2 h=fc/float(K)-.5,f=fract(h);ivec2 i=ivec2(floor(h));float s=0.,w=0.,k=1./(.25+5.*(1.-smoothstep(.35,.9,texelFetch(tA,clamp(p/K,ivec2(0),uM),0).a))+2.5*z*z*uV.y*float(K)/max(uU.w,8.)+.002*z),near=1e9,na=1.;
  for(int j=0;j<4;j++){ivec2 o=ivec2(j&1,j>>1),q=clamp(i+o,ivec2(0),uM);float A=texelFetch(tA,q,0).r,e=abs(texelFetch(tZ,q,0).r-z)*k,b=(o.x==1?f.x:1.-f.x)*(o.y==1?f.y:1.-f.y)*max(0.,1.-e*e*.25);s+=A*b;w+=b;if(e<near){near=e;na=A;}}
  a=mix(na,s/max(w,1e-4),smoothstep(0.,.05,w));float y=max(c.r,max(c.g,c.b))*uG.x;a=mix(1.,a,uQ.x*(1.-smoothstep(uF.x,uF.y,z))*(1.-smoothstep(1.4,3.5,y)));}
@@ -160,7 +160,7 @@ export class Post{
     const ao=this.ao&&this.can,P=cam.projectionMatrix.elements,f=cam.far,n=cam.near,fg=scene.fog,a=Math.ceil(w/K),b=Math.ceil(h/K);
     u.tC.value=t.c.texture;u.tD.value=t.c.depthTexture;u.uL.value.set(w-1,h-1);u.uM.value.set(a-1,b-1);u.uZ.value.set(f*n/(f-n),f/(f-n));u.uG.value.set(exposure,mx(k.thr,nt),mx(k.knee,nt),0);
     u.uVf.value.set(2/w/P[0],2/h/P[5],(P[8]-1)/P[0],(P[9]-1)/P[5]);u.uVh.value.set(2*K/w/P[0],2*K/h/P[5],(P[8]-1)/P[0],(P[9]-1)/P[5]);
-    const q=cam.matrixWorldInverse.elements;u.uU.value.set(q[4],q[5],q[6],cam.matrixWorld.elements[13]);
+    const q=cam.matrixWorldInverse.elements;u.uU.value.set(q[4],q[5],q[6],cam.matrixWorld.elements[13]-(this.gz||0));
     if(fg?.isFog)u.uF.value.set(fg.near,Math.min(fg.near+(fg.far-fg.near)*.75,f*.9));else if(fg?.isFogExp2)u.uF.value.set(.3/fg.density,1.4/fg.density);else u.uF.value.set(f*.3,f*.6);u.uFar.value=u.uF.value.y;
     if(ao){this.lights(scene,cam);u.uR.value.set(k.rad,h*P[5]*.5/K,this.small?14:46,0);this.pass(M.dep,t.z,a,b);u.tZ.value=t.z.texture;this.pass(M.ao,t.a,a,b);M.bx.uniforms.tA.value=t.a.texture;this.pass(M.bx,t.b,a,b);M.by.uniforms.tA.value=t.b.texture;this.pass(M.by,t.a,a,b);u.tA.value=t.a.texture}
     const gs=this.glow*mx(k.glow,nt);if(gs>.004){const G=t.g,N=G.length,sz=G.map((_,i)=>[Math.ceil(w/4/2**i),Math.ceil(h/4/2**i)]),src=(m,q,x,y)=>{if(m.uniforms.tB)m.uniforms.tB.value=q.texture;m.uniforms.uI.value.set(1/q.width,1/q.height);m.uniforms.uK.value.set(x-.5,y-.5)};

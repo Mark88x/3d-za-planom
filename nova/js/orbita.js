@@ -1,8 +1,8 @@
 // Проста камера району: тягнеш — район обертається навколо твого будинку, коліщатко або два пальці — ближче й далі. Будинок завжди в центрі й ніким не затулений.
-import {Cam,blocked} from './cam.js';
+import {Cam,blocked} from './cam.js';import {h as land,base} from './relief.js';
 const R=Math.PI/180,cl=(x,a,b)=>Math.max(a,Math.min(b,x));
 export class Orbita extends Cam{
-  constructor(w,el,o){super(w,el,{...o,scene:el.parentElement});this.full=true;this.zl=null;this.D=[75,650];this.T=[24,66];this.spin=!this.calm;this.H=12}
+  constructor(w,el,o){super(w,el,{...o,scene:el.parentElement});this.full=true;this.zl=null;this.D=[75,650];this.T=[24,76];this.spin=!this.calm;this.H=12}
   touch(){this.root.style.touchAction=this.el.style.touchAction='none'}
   bind(){const r=this.root,el=this.el,P=new Map();let s=null;
     const at=e=>{const b=el.getBoundingClientRect();return[e.clientX-b.x,e.clientY-b.y]},two=()=>{const[a,b]=[...P.values()];return{d:Math.hypot(a[0]-b[0],a[1]-b[1])||1,x:(a[0]+b[0])/2,y:(a[1]+b[1])/2,a:Math.atan2(b[1]-a[1],b[0]-a[0])/R}};
@@ -23,6 +23,7 @@ export class Orbita extends Cam{
   get moving(){return super.moving||this.zl!==null||this.spin}
   update(dt){dt=Math.min(.05,dt);const v=this.v;if(this.zl!==null&&!this.fl){const e=this.zl-Math.log(v.d);if(Math.abs(e)<.002){v.d=Math.exp(this.zl);this.zl=null}else v.d*=Math.exp(e*(1-Math.exp(-11*dt)))}
     if(this.spin&&!this.fl)v.az=(v.az+2.2*dt)%360;
-    if(!this.fl&&this.h){const a=v.az*R,t=this.te*R,px=v.x-Math.sin(a)*v.d*Math.sin(t),py=v.y-Math.cos(a)*v.d*Math.sin(t),b=blocked(this.G,px,py,v.d*Math.cos(t),v.x,v.y,Math.max(6,this.H*.55),this.b,5);if(b){v.tilt=Math.max(this.T[0],v.tilt-48*dt);if(this.gt!==null)this.gt=Math.min(this.gt,v.tilt)}}
+    if(!this.fl&&this.h){const lim=Math.acos(Math.min(.9,26/v.d))/R;if(v.tilt>lim)v.tilt=lim;if(this.gt!=null&&this.gt>lim)this.gt=lim;   // камера лишається над деревами
+      const a=v.az*R,t=this.te*R,px=v.x-Math.sin(a)*v.d*Math.sin(t),py=v.y-Math.cos(a)*v.d*Math.sin(t),b=blocked(this.G,px,py,v.d*Math.cos(t)+land(v.x,v.y),v.x,v.y,(this.b?base(this.b):land(v.x,v.y))+Math.max(6,this.H*.55),this.b,5)||v.d*Math.cos(t)+land(v.x,v.y)<land(px,py)+20;if(b){v.tilt=Math.max(this.T[0],v.tilt-48*dt);if(this.gt!==null)this.gt=Math.min(this.gt,v.tilt)}}
     return super.update(dt)}
 }

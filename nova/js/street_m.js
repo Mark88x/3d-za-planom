@@ -1,6 +1,7 @@
 // Моделі вулиці, зліплені в коді: кузов будується плавними кривими (дах, поясна лінія, ширина), а вікна, фари, щілини дверей і диски намальовані на одному атласі, створеному тут же.
 // Атлас: червоний канал — яскравість (корінь), зелений — де фарба кузова, синій — де світиться (фара чи ліхтар; у автобуса ще й салон). Файлів із мережі нема.
 import * as T from 'three';
+import * as RL from './relief.js';
 const {min,max,abs,sin,cos,PI,floor,hypot,sqrt,atan2,round,sign}=Math;
 const cl=(x,a=0,b=1)=>max(a,min(b,x)),mix=(a,b,t)=>a+(b-a)*t,ss=(a,b,x)=>{x=cl((x-a)/(b-a));return x*x*(3-2*x)};
 const nrm=v=>{const l=hypot(v[0],v[1],v[2])||1;return[v[0]/l,v[1]/l,v[2]/l]},crs=(u,v)=>[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]],sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]];
@@ -256,7 +257,7 @@ export function vehicle(A,t,lod){const v=V[t],m=new Mk(),a=v.L/2,{yb,bl,tp,w,wp,
 /* ---------- матеріал машин ---------- */
 // ib: сніг і пил, світло (від'ємне — кабіна їде хвостом уперед), гальмо, салон; ic: кут колеса, кермо, світло ліхтаря над машиною; iu: міст над машиною
 const ENV=`vec3 env_(vec3 r){float a=atan(r.z,r.x),k=.055*sin(a*4.+1.)+.035*sin(a*11.)+.025*sin(a*23.+2.);return mix(mix(uSk*vec3(.22,.21,.19),uSk*vec3(.40,.41,.42),smoothstep(-.10,.0,r.y)),uSk*mix(1.18,.92,smoothstep(.1,.9,r.y)),smoothstep(.10+k,.20+k,r.y));}`;
-const std=(m,u,v0,v1,vn,f0,f1)=>{m.onBeforeCompile=s=>{Object.assign(s.uniforms,u);s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\n'+v0).replace('#include <beginnormal_vertex>',vn).replace('#include <begin_vertex>',v1);s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\n'+f0).replace('#include <color_fragment>',f1).replace('#include <roughnessmap_fragment>','float roughnessFactor=gRo;').replace('#include <emissivemap_fragment>','totalEmissiveRadiance+=gEm;')};return m};
+const std=(m,u,v0,v1,vn,f0,f1)=>{m.onBeforeCompile=s=>{Object.assign(s.uniforms,u);s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\n'+v0).replace('#include <beginnormal_vertex>',vn).replace('#include <begin_vertex>',v1+'\nvWp.y+=rl(vWp.xz);');s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\n'+f0).replace('#include <color_fragment>',f1).replace('#include <roughnessmap_fragment>','float roughnessFactor=gRo;').replace('#include <emissivemap_fragment>','totalEmissiveRadiance+=gEm;')};return m};
 export function carMat(u,move){const m=new T.MeshStandardMaterial({metalness:0});m.name='машини';m.defines={STANDARD:''};if(move)m.defines.MOVE='';
   return std(m,u,`attribute vec4 ax,ib,ic;varying vec2 vU;varying vec4 vI;varying vec3 vWp,vWn,vLp;varying float vLx;
 #ifdef MOVE
@@ -357,7 +358,7 @@ if(p_==5)gEm=vec3(1.,.74,.44)*uNt*15.;if(p_==3)gEm=vec3(1.,.70,.38)*uNt*4.5;if(p
 if(uHs>-.5&&abs(vI.w-uHs)<.5)pl.rgb=pl.rgb*1.45+.04;pl.rgb*=mix(.7,1.,smoothstep(0.,.5,vLp.y));
 float sn_=uSn*.92*smoothstep(.55,.88,wn_.y)*(p_==5||p_>8&&p_<14?0.:1.);pl.rgb=mix(pl.rgb,vec3(.78,.81,.86),sn_);gRo=mix(gRo,.95,sn_);diffuseColor.rgb=pl.rgb;
 gEm+=pl.rgb*vec3(1.,.67,.36)*.32*uNt*vI.y*(.3+.7*max(0.,wn_.y));{vec3 v_=normalize(cameraPosition-vWp);gEm+=env_(reflect(-v_,wn_))*(.03+.97*pow(1.-max(dot(v_,wn_),0.),5.))*(1.-gRo)*(1.-sn_);}`)}
-export function glassMat(u){return new T.ShaderMaterial({transparent:true,depthWrite:false,side:T.DoubleSide,uniforms:u,vertexShader:'varying vec3 vW,vN;void main(){vec4 w=modelMatrix*instanceMatrix*vec4(position,1.);vW=w.xyz;vN=mat3(modelMatrix)*mat3(instanceMatrix)*normal;gl_Position=projectionMatrix*viewMatrix*w;}',fragmentShader:`uniform vec3 uSk;uniform float uNt;varying vec3 vW,vN;${ENV}void main(){vec3 v=normalize(cameraPosition-vW),n=normalize(vN);float d=abs(dot(v,n)),f=.06+.94*pow(1.-d,5.);n*=sign(dot(v,n));vec3 c=env_(reflect(-v,n))*f+vec3(.010,.016,.015);gl_FragColor=vec4(c/(f*.8+.12),f*.8+.12);}`})}
+export function glassMat(u){return new T.ShaderMaterial({transparent:true,depthWrite:false,side:T.DoubleSide,uniforms:u,vertexShader:RL.GL+'varying vec3 vW,vN;void main(){vec4 w=modelMatrix*instanceMatrix*vec4(position,1.);w.y+=rl(w.xz);vW=w.xyz;vN=mat3(modelMatrix)*mat3(instanceMatrix)*normal;gl_Position=projectionMatrix*viewMatrix*w;}',fragmentShader:`uniform vec3 uSk;uniform float uNt;varying vec3 vW,vN;${ENV}void main(){vec3 v=normalize(cameraPosition-vW),n=normalize(vN);float d=abs(dot(v,n)),f=.06+.94*pow(1.-d,5.);n*=sign(dot(v,n));vec3 c=env_(reflect(-v,n))*f+vec3(.010,.016,.015);gl_FragColor=vec4(c/(f*.8+.12),f*.8+.12);}`})}
 
 /* ---------- птахи ---------- */
 // тіло з хвостом і крила з двох суглобів; aw: 0 тіло, 0…1 частка крила до зап'ястка, 1…2 кисть із розчепіреним пір'ям

@@ -3,6 +3,7 @@
 // Тому стіна будь-якої довжини — це два трикутники, а рівні «зблизька» й «здалеку» мають ті самі вікна, штори й балкони: коли район перебудовується, цього не видно.
 // Плитки фасадів зроблено в Blender (_скрипти/facade5.py, pack_fac5.py): колір, скло, стіна й кольорові деталі окремо. Глибина вікна і тінь від укосу рахуються в шейдері.
 import * as T from 'three';
+import * as RL from './relief.js';
 import {pin} from './geo.js';
 const {min,max,abs,floor,ceil,round,hypot,sqrt}=Math,MU=3.1,NL=23;
 /* --- таблиці з pack_fac5.py --- */
@@ -110,13 +111,14 @@ function design(b,G,N,own){
   const e0=fr?fr.E[0]:ES[0].reduce((a,e)=>e.L>a.L?e:a),d={key,ax:[e0.dx,e0.dy],b,k,fl:nf,fh:(H-z0)/nf,z0,H,up,tc,R,runs,fr,roof,lay,rc,pa,cap,sd,A,cx,cy,small,bs,own:!!own,sg:SIGN[floor(q()*SIGN.length)],flat:roof?null:tri(R),top:roof?roof.z+roof.t*roof.sl:H+pa};D.set(b,d);return d}
 
 /* ---------- збирач вершин ---------- */
-class Mesh{constructor(n=60000){this.cap=n;this.n=0;this.m=0;this.P=new Float32Array(n*3);this.F=new Float32Array(n*6);this.N=new Int8Array(n*4);this.C=new Uint8Array(n*4);this.I=new Uint32Array(n*2);this.bb=[1e9,1e9,1e9,-1e9,-1e9,-1e9];this.r=this.g=this.b=0;this.kx=0;this.ky=0;this.aid=0;this.sd=0}
+class Mesh{constructor(n=60000){this.cap=n;this.n=0;this.m=0;this.P=new Float32Array(n*3);this.F=new Float32Array(n*7);this.N=new Int8Array(n*4);this.C=new Uint8Array(n*4);this.I=new Uint32Array(n*2);this.bb=[1e9,1e9,1e9,-1e9,-1e9,-1e9];this.r=this.g=this.b=0;this.kx=0;this.ky=0;this.aid=0;this.sd=0;this.zb=0;this.dn=0}
   reset(){this.n=this.m=0;this.bb=[1e9,1e9,1e9,-1e9,-1e9,-1e9];return this}
-  need(k){if(this.n+k<this.cap)return;this.cap=max(this.cap*2,this.n+k);for(const[a,s]of[['P',3],['F',6],['N',4],['C',4],['I',2]]){const o=this[a];this[a]=new o.constructor(this.cap*s);this[a].set(o)}}
+  need(k){if(this.n+k<this.cap)return;this.cap=max(this.cap*2,this.n+k);for(const[a,s]of[['P',3],['F',7],['N',4],['C',4],['I',2]]){const o=this[a];this[a]=new o.constructor(this.cap*s);this[a].set(o)}}
   col(c,k=1){this.r=min(255,sqrt(c[0]*k)*255);this.g=min(255,sqrt(c[1]*k)*255);this.b=min(255,sqrt(c[2]*k)*255);return this}
   mode(code,up,gr,per,md,bs=0,nf=0){this.kx=code;this.ky=up+gr*32+per*1024+md*16384+bs*65536+(nf<32?nf:0)*524288;return this}
   plain(c,f=0,k=1){this.col(c,k);this.kx=f;this.ky=2*16384;return this}
-  v(x,y,z,a,b,c,u,w,o){const i=this.n++,f=i*6,F=this.F,P=this.P;P[i*3]=x;P[i*3+1]=z;P[i*3+2]=-y;F[f]=u;F[f+1]=w;F[f+2]=this.kx;F[f+3]=this.ky;F[f+4]=this.aid;F[f+5]=this.sd;const j=i*4,N=this.N,C=this.C;N[j]=a*127;N[j+1]=c*127;N[j+2]=-b*127;C[j]=this.r;C[j+1]=this.g;C[j+2]=this.b;C[j+3]=o*255;const B=this.bb;if(x<B[0])B[0]=x;if(z<B[1])B[1]=z;if(-y<B[2])B[2]=-y;if(x>B[3])B[3]=x;if(z>B[4])B[4]=z;if(-y>B[5])B[5]=-y;return i}
+  v(x,y,z,a,b,c,u,w,o){if(RL.on){if(z<.012&&z>-.001&&w===0&&c<=0)z=min(z,RL.h(x,y)-this.zb-.25);z+=this.zb}   /* ґанок, стовпчики й усе, що стояло на нулі, дотягуються до землі */
+    const i=this.n++,f=i*7,F=this.F,P=this.P;F[f+6]=this.zb-this.dn;P[i*3]=x;P[i*3+1]=z;P[i*3+2]=-y;F[f]=u;F[f+1]=w;F[f+2]=this.kx;F[f+3]=this.ky;F[f+4]=this.aid;F[f+5]=this.sd;const j=i*4,N=this.N,C=this.C;N[j]=a*127;N[j+1]=c*127;N[j+2]=-b*127;C[j]=this.r;C[j+1]=this.g;C[j+2]=this.b;C[j+3]=o*255;const B=this.bb;if(x<B[0])B[0]=x;if(z<B[1])B[1]=z;if(-y<B[2])B[2]=-y;if(x>B[3])B[3]=x;if(z>B[4])B[4]=z;if(-y>B[5])B[5]=-y;return i}
   q(){const n=this.n,I=this.I;I[this.m++]=n-4;I[this.m++]=n-3;I[this.m++]=n-2;I[this.m++]=n-4;I[this.m++]=n-2;I[this.m++]=n-1}
   /* стіна від p до q, назовні — праворуч від руху */
   w(x0,y0,x1,y1,z0,z1,u0=0,u1=0,v0=0,v1=0,ob=1,ot=1){this.need(4);const dx=x1-x0,dy=y1-y0,L=hypot(dx,dy)||1,a=dy/L,b=-dx/L;this.v(x0,y0,z0,a,b,0,u0,v0,ob);this.v(x1,y1,z0,a,b,0,u1,v0,ob);this.v(x1,y1,z1,a,b,0,u1,v1,ot);this.v(x0,y0,z1,a,b,0,u0,v1,ot);this.q()}
@@ -127,8 +129,9 @@ class Mesh{constructor(n=60000){this.cap=n;this.n=0;this.m=0;this.P=new Float32A
   /* коробка: центр, вісь (ux,uy), півширина, півглибина, низ, верх */
   box(cx,cy,ux,uy,a,b,z0,z1,top=1,bot=0,o=1){const vx=-uy,vy=ux,P=(s,t)=>[cx+ux*a*s+vx*b*t,cy+uy*a*s+vy*b*t],A=P(-1,-1),B=P(1,-1),C=P(1,1),E=P(-1,1);this.w(...A,...B,z0,z1,0,0,0,0,o);this.w(...B,...C,z0,z1,0,0,0,0,o);this.w(...C,...E,z0,z1,0,0,0,0,o);this.w(...E,...A,z0,z1,0,0,0,0,o);top&&this.f(...A,...B,...C,...E,z1,1);bot&&this.f(...A,...B,...C,...E,z0,-1,.6)}
   end(mat){if(!this.m)return null;const B=this.bb,X=(B[0]+B[3])/2,Z=(B[2]+B[5])/2,g=new T.BufferGeometry(),n=this.n,P=this.P.slice(0,n*3);for(let i=0;i<P.length;i+=3){P[i]-=X;P[i+2]-=Z}
-    const ib=new T.InterleavedBuffer(this.F.slice(0,n*6),6),at=(k,s,o)=>g.setAttribute(k,new T.InterleavedBufferAttribute(ib,s,o));g.setAttribute('position',new T.BufferAttribute(P,3));at('aq',2,0);at('ak',2,2);at('ai',2,4);g.setAttribute('normal',new T.BufferAttribute(this.N.slice(0,n*4),4,true));g.setAttribute('tc',new T.BufferAttribute(this.C.slice(0,n*4),4,true));g.setIndex(new T.BufferAttribute(n<65536?new Uint16Array(this.I.subarray(0,this.m)):this.I.slice(0,this.m),1));
-    g.boundingBox=new T.Box3(new T.Vector3(B[0]-X,B[1],B[2]-Z),new T.Vector3(B[3]-X,B[4],B[5]-Z));g.boundingSphere=g.boundingBox.getBoundingSphere(new T.Sphere());const m=new T.Mesh(g,mat);m.position.set(X,0,Z);m.updateMatrix();m.castShadow=m.receiveShadow=true;m.matrixAutoUpdate=false;return m}}
+    const ib=new T.InterleavedBuffer(this.F.slice(0,n*7),7),at=(k,s,o)=>g.setAttribute(k,new T.InterleavedBufferAttribute(ib,s,o));g.setAttribute('position',new T.BufferAttribute(P,3));at('aq',2,0);at('ak',2,2);at('ai',2,4);at('ab',1,6);g.setAttribute('normal',new T.BufferAttribute(this.N.slice(0,n*4),4,true));g.setAttribute('tc',new T.BufferAttribute(this.C.slice(0,n*4),4,true));g.setIndex(new T.BufferAttribute(n<65536?new Uint16Array(this.I.subarray(0,this.m)):this.I.slice(0,this.m),1));
+    g.boundingBox=new T.Box3(new T.Vector3(B[0]-X,B[1],B[2]-Z),new T.Vector3(B[3]-X,B[4],B[5]-Z));g.boundingSphere=g.boundingBox.getBoundingSphere(new T.Sphere());const m=new T.Mesh(g,mat);m.position.set(X,0,Z);m.updateMatrix();m.castShadow=m.receiveShadow=true;m.customDepthMaterial=DEPTH;m.matrixAutoUpdate=false;return m}}
+const DEPTH=new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking});DEPTH.defines={NO_RL:''};   // висота місця вже в точках будинку
 const A_=new Mesh(),B_=new Mesh();
 
 /* ---------- геометрія одного будинку ---------- */
@@ -137,14 +140,18 @@ const loop=(M,r,z0,z1,o0=1,o1=1)=>{for(let i=0,n=r.length;i<n;i++)M.w(...r[i],..
 const seg=(a,b,x,y)=>{const u=b[0]-a[0],v=b[1]-a[1],t=max(0,min(1,((x-a[0])*u+(y-a[1])*v)/(u*u+v*v||1)));return hypot(a[0]+u*t-x,a[1]+v*t-y)};
 const room=(R,x,y,m)=>{if(!R.reduce((s,r)=>s!=pin(r,x,y),false))return false;for(const r of R)for(let i=0;i<r.length;i++)if(seg(r[i],r[(i+1)%r.length],x,y)<m)return false;return true};
 function build(d,M,X,lod,small,G,at){                                       // M — тіло будинку, X — дрібні деталі
-  const{b,k,z0,H,fh,fl,up,tc,R,runs,roof,sd}=d,det=!lod&&X,hi=!lod&&!small,id=b.id||0,sg=d.own?-1-sd:sd+1;M.aid=id;M.sd=sg;if(X){X.aid=id;X.sd=sg}const q=rnd((b.s*7.31)%1);
+  const{b,k,z0,H,fh,fl,up,tc,R,runs,roof,sd}=d,det=!lod&&X,hi=!lod&&!small,id=b.id||0,sg=d.own?-1-sd:sd+1;M.aid=id;M.sd=sg;M.zb=RL.base(b);if(X){X.aid=id;X.sd=sg;X.zb=M.zb}const q=rnd((b.s*7.31)%1);
   /* стіни; lod 2 — без полів біля кутів, вікна трохи розтягнуті */
   const pa=roof?0:d.pa,far=lod>1,HP=pa&&fl<32?H+pa:H,vt=fl-.001+(HP-H)/fh,nf=HP>H?fl:0;
-  for(const r of runs){M.col(tc);const u0=r.uid,E=r.E;
+  for(const r of runs){M.col(tc);const u0=r.uid,E=r.E;M.dn=0;
+    /* на крутому схилі з нижнього боку видно ще один-два поверхи, а не глуху стіну */
+    if(RL.on&&!b.m&&k!='shed'){let hi=-1e9;for(const e of E)for(let j=0,n=max(1,ceil(e.L/8));j<=n;j++)hi=max(hi,RL.h(e.x+e.dx*e.L*j/n,e.y+e.dy*e.L*j/n)-M.zb);const n=min(4,floor((-hi-.25)/fh));if(n>0){M.dn=n*fh;const m=r.n/r.L;if(r.n)M.mode(r.code,up,r.gr,r.per,0,lod?r.bs:0,nf);else M.mode(4,up,up,1,0);for(let j=1;j<=n;j++){const f=max(min(1,fl-1),min(fl-1,j));let s=0;for(const e of E){const a=s*m;s+=e.L;M.w(e.x,e.y,e.x+e.dx*e.L,e.y+e.dy*e.L,-j*fh,(1-j)*fh,r.n?u0+a+.001:.001,r.n?u0+s*m-.001:min(.999,e.L/MU),f+.001,f+.999)}}}}
     if(!r.n){M.mode(4,up,up,1,0);for(const e of E)M.w(e.x,e.y,e.x+e.dx*e.L,e.y+e.dy*e.L,z0,HP,.001,min(.999,e.L/MU),.001,vt);continue}
     if(r.mg>.01&&!far){const e=E[0],a=r.mg,g=e.L-a,W=a/MU;M.mode(4,up,up,1,0);M.w(e.x,e.y,e.x+e.dx*a,e.y+e.dy*a,z0,HP,.999-W,.999,.001,vt);M.w(e.x+e.dx*g,e.y+e.dy*g,e.x+e.dx*e.L,e.y+e.dy*e.L,z0,HP,.001,W,.001,vt);M.mode(r.code,up,r.gr,r.per,0,lod?r.bs:0,nf);M.w(e.x+e.dx*a,e.y+e.dy*a,e.x+e.dx*g,e.y+e.dy*g,z0,HP,u0+.001,u0+r.n-.001,.001,vt)}
     else{const k=r.n/r.L;M.mode(r.code,up,r.gr,r.per,0,lod?r.bs:0,nf);let s=0;for(const e of E){const a=s*k;s+=e.L;M.w(e.x,e.y,e.x+e.dx*e.L,e.y+e.dy*e.L,z0,HP,u0+a+.001,u0+s*k-.001,.001,vt)}}}
   if(b.m)for(const f of d.flat?d.flat.f:[]){M.plain(CON);const p=d.flat.p;M.need(3);for(const i of[f[0],f[2],f[1]])M.v(p[i][0],p[i][1],z0,0,0,-1,0,0,.6);M.I[M.m++]=M.n-3;M.I[M.m++]=M.n-2;M.I[M.m++]=M.n-1}
+  M.dn=0;/* цоколь: підлога рівна, а земля ні, тож стіна йде вниз, доки не сховається в схилі */
+  if(RL.on&&!b.m)for(const r of R){const rin=offset(r,.04);for(let i=0;i<r.length;i++){const g=rin?rin[i]:r[i],p=g,e=rin?rin[(i+1)%r.length]:r[(i+1)%r.length],n=max(1,ceil(hypot(e[0]-p[0],e[1]-p[1])/14));let lo=0;for(let j=0;j<=n;j++)lo=min(lo,RL.h(p[0]+(e[0]-p[0])*j/n,p[1]+(e[1]-p[1])*j/n)-M.zb);M.plain(CON,0,.72);M.w(...p,...e,lo-.4,-.002,0,0,.5,.5);M.dn=0}}
   /* дах */
   if(roof){const{F,caps,sl,z,t}=roof,sn=sqrt(1+sl*sl),zz=p=>z+p[2]*sl;
     for(const{e,p}of F)if(e.w){M.col(d.rc).mode(0,d.lay,0,1,1);const nr=[-e.nx*sl/sn,-e.ny*sl/sn,1/sn];for(const g of p){const uv=[];for(const v of g)uv.push(((v[0]-e.x)*e.dx+(v[1]-e.y)*e.dy)/15.5,v[2]*sn/12);M.p4([g[0][0],g[0][1],zz(g[0])],[g[1][0],g[1][1],zz(g[1])],[g[2][0],g[2][1],zz(g[2])],[g[3][0],g[3][1],zz(g[3])],uv,1,nr)}
@@ -214,10 +221,10 @@ function tris(M,p,t,n){const[a,q,e]=t.map(i=>p[i]),c=(q[0]-a[0])*(e[1]-a[1])-(q[
 
 /* ---------- шейдер ---------- */
 const VERT=`#include <common>
-attribute vec4 tc;attribute vec2 aq,ak,ai;varying vec2 vq;varying vec3 wp;varying vec4 vc;flat varying vec2 vk,vi;flat varying vec3 vN;`,VB=`#include <begin_vertex>
-vq=aq;vk=ak;vi=ai;vc=tc;wp=(modelMatrix*vec4(position,1.)).xyz;vN=normal;`;
+attribute vec4 tc;attribute vec2 aq,ak,ai;attribute float ab;varying float vb;varying vec2 vq;varying vec3 wp;varying vec4 vc;flat varying vec2 vk,vi;flat varying vec3 vN;`,VB=`#include <begin_vertex>
+vq=aq;vb=ab;vk=ak;vi=ai;vc=tc;wp=(modelMatrix*vec4(position,1.)).xyz;vN=normal;`;
 const HEAD=`#include <common>
-varying vec2 vq;varying vec3 wp;varying vec4 vc;flat varying vec2 vk,vi;flat varying vec3 vN;
+varying vec2 vq;varying float vb;varying vec3 wp;varying vec4 vc;flat varying vec2 vk,vi;flat varying vec3 vN;
 uniform mediump sampler2DArray fac,msk;uniform highp sampler2D tab;uniform sampler2D nz;uniform float uNt,uLit,uSn,uOw,uHov,uSel;uniform vec3 uSk;
 float hs(uint a,uint b,uint c){uint x=a*374761393u+b*668265263u+c*1274126177u;x=(x^(x>>13))*1274126177u;x^=x>>16;return float(x&65535u)/65536.;}
 float hh(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
@@ -232,7 +239,7 @@ const vec3 SG[6]=vec3[6](vec3(.05,.15,.08),vec3(.30,.045,.035),vec3(.04,.09,.20)
 const COL=`#include <color_fragment>
 {int ik=int(vk.y+.5),up=ik&31,gr=(ik>>5)&31,per=(ik>>10)&15,md=(ik>>14)&3,bs=(ik>>16)&7,nf=(ik>>19)&31,code=int(vk.x+.5);uint sd=uint(abs(vi.y)-.5);
 vec3 tint=vc.rgb*vc.rgb*.86,alb=tint,N0=normalize(vN);gN=N0;gV=normalize(wp-cameraPosition);gT=vec3(N0.z,0.,-N0.x);
-vec2 dx=dFdx(vq),dy=dFdy(vq);float fw=max(length(dx),length(dy)),fm=min(length(dx),length(dy)),ao=vc.a,px=length(fwidth(wp)),big=nn(wp.xz*.11+wp.y*.07);
+vec2 dx=dFdx(vq),dy=dFdy(vq);float fw=max(length(dx),length(dy)),fm=min(length(dx),length(dy)),ao=vc.a,px=length(fwidth(wp)),big=nn(wp.xz*.11+(wp.y-vb)*.07);
 float edge=0.,tex=1.;bool sill=false;
 if(md==0){
  vec2 id=floor(vq),f=vq-id;int fl=int(id.y);uint ix=uint(int(id.x)),iy=uint(fl);int col=(code>>(3*int(mod(id.x,float(per))+.5)))&7;bool g=fl==0;if(nf>0&&fl>=nf){col=4;g=false;}if(g&&col==2&&up<6&&gr==up)col=1;int ly=g?gr:up;float h=hs(ix,iy,sd),row=g?(ly==22?floor(h*4.):0.):1.+floor(h*3.),dim=1.;
@@ -263,16 +270,16 @@ if(md==0){
  #endif
  alb*=mix(1.,ly==22?.75:.22+.62*fract(q3*7.),gG*(1.-.5*smoothstep(.3,1.,fw)));
  alb*=dim;
- float st=.5;if(fw<.15){st=mix(nn(vec2(vq.x*7.,wp.y*.22+h*3.)),.5,smoothstep(.05,.15,fw))*.6+mix(nn(vec2(vq.x*23.,wp.y*.5)),.5,smoothstep(.012,.04,fw))*.4;alb*=mix(1.,.80+.36*st,1.-gG);}alb*=.90+.20*big;
+ float st=.5;if(fw<.15){st=mix(nn(vec2(vq.x*7.,(wp.y-vb)*.22+h*3.)),.5,smoothstep(.05,.15,fw))*.6+mix(nn(vec2(vq.x*23.,(wp.y-vb)*.5)),.5,smoothstep(.012,.04,fw))*.4;alb*=mix(1.,.80+.36*st,1.-gG);}alb*=.90+.20*big;
  if(R.z>0.&&uSn>0.&&abs(f.y-R.y+.004)<.014&&f.x>R.x&&f.x<R.z)alb=mix(alb,vec3(.8),uSn*(1.-smoothstep(.03,.08,fw))*(1.-gG));
- ao*=mix(.58,1.,smoothstep(-.3,2.4,wp.y));alb*=mix(vec3(.80,.77,.72),vec3(1.),smoothstep(.1,1.1+st,wp.y));
+ ao*=mix(.58,1.,smoothstep(-.3,2.4,(wp.y-vb)));alb*=mix(vec3(.80,.77,.72),vec3(1.),smoothstep(.1,1.1+st,(wp.y-vb)));
  if(gG>.01)gW=hs(ix,iy,sd+51u)-.5;
  if(gG>.01&&uNt*uLit>0.){float q=hs(ix,iy,sd+31u),q2=hs(ix,iy,sd+37u),fr=ly==22?.72:ly>15?.15:ly>11?.16:col==3&&!g?.66:.36,on=mix(step(1.-fr,q),fr,smoothstep(.25,.8,fw));
   vec3 w=ly==22?vec3(1.,.72,.42):col==3&&ly<12?vec3(.9,.78,.52)*.55:q2<.05?vec3(.32,.50,1.)*.5:q2<.17?vec3(1.,.84,.60):mix(vec3(1.,.40,.11),vec3(1.,.62,.27),fract(q2*13.));
   gEm=gG*on*w*(inn*1.35+.07)*(.32+.85*fract(q2*29.));}
 }else if(md==1){vec4 C=textureGrad(fac,vec3(vq,float(up)),dx,dy);vec3 M=texelFetch(tab,ivec2(10,up),0).rgb;tex=dot(C.rgb/M,vec3(.333));alb=C.rgb/M*tint;alb*=.80+.40*big;if(px<1.)alb*=mix(1.,.92+.16*nn(wp.xz*.9),1.-px);if(up==21){float n=nn(wp.xz*.19+7.);alb*=mix(.76,1.,smoothstep(.25,.42,n))*(1.+.07*(1.-smoothstep(.0,.03,abs(n-.44))));
   if(px<.6){vec2 g=vq*vec2(4.,3.),c=floor(g),f=(g-c)*vec2(3.875,4.);float h=hh(c+float(sd&255u)*.37);if(h<.2){float a=fract(h*173.),b=fract(h*917.);vec2 q=abs(f-vec2(1.9,2.)-(vec2(b,a)-.5)*1.5)-vec2(.28+a*.5,.25+b*.55);float e=max(q.x,q.y)+(nn(f*3.)-.5)*.05,w=max(px*1.3,.015);alb*=mix(1.,.84+.26*fract(h*53.),1.-smoothstep(-w,w,e));alb*=1.-.25*(1.-smoothstep(.0,.02+w,abs(e)))*(1.-smoothstep(.1,.6,px));}}}if((up==20||up==18)&&px<1.2)alb=mix(alb,vec3(.10,.12,.06),.45*smoothstep(.62,.85,nn(wp.xz*.35)*.6+nn(wp.xz*1.9)*.4));
-}else{alb*=.95+.12*(big-.5);if(px<.4)alb*=.95+.10*nn(vec2(wp.x+wp.z,wp.y+wp.x*.3)*2.1);if(code==1)edge=1.;if(code==2){gG=.9;alb=vec3(.035);}if(code==3)gEm=vec3(1.,.72,.40)*2.2;if(code==4)gEm=alb*.55;ao*=mix(.7,1.,smoothstep(-.2,1.5,wp.y));}
+}else{alb*=.95+.12*(big-.5);if(px<.4)alb*=.95+.10*nn(vec2(wp.x+wp.z,(wp.y-vb)+wp.x*.3)*2.1);if(code==1)edge=1.;if(code==2){gG=.9;alb=vec3(.035);}if(code==3)gEm=vec3(1.,.72,.40)*2.2;if(code==4)gEm=alb*.55;ao*=mix(.7,1.,smoothstep(-.2,1.5,(wp.y-vb)));}
 if(uSn>0.&&gN.y>.4){float n=nn(wp.xz*.33)*.40+(px<1.2?mix(nn(wp.xz*1.3),.5,smoothstep(.3,1.2,px)):.5)*.30+(px<.35?mix(nn(wp.xz*4.7),.5,smoothstep(.08,.35,px)):.5)*.30,k=smoothstep(.45,.85,gN.y);float s=smoothstep(-.17,.17,uSn*1.06*k-.04-(n+(1.-tex)*.35)*mix(1.38,.98,smoothstep(.95,.995,gN.y)));alb=mix(alb,vec3(.76,.79,.83)*(.90+.18*big)*mix(1.,tex,.42),s*.96);gG*=1.-s;gEm*=1.-s;}
 bool hv=abs(vi.x-uHov)<.5,sl=abs(vi.x-uSel)<.5;if(hv)alb=min(alb*vec3(1.30,1.13,.80)+vec3(.022,.014,.0),vec3(.92));if(sl){alb=min(pow(alb,vec3(1.12))*vec3(1.30,1.15,.84)+vec3(.012,.008,.0),vec3(.92));}
 if(vi.y<0.)alb=min(alb*mix(vec3(1.),vec3(1.07,1.01,.92),uOw),vec3(.92));
@@ -291,7 +298,7 @@ const nap=()=>new Promise(r=>{const c=new MessageChannel();c.port1.onmessage=()=
 export class Houses{
   constructor({renderer,small=false,U={}}={}){this.r=renderer;this.small=small;const d=(k,v)=>U[k]||{value:v};this.U=U;
     const u=this.u={fac:{value:null},msk:{value:null},tab:{value:null},nz:{value:null},uNt:d('nt',0),uLit:d('lit',1),uSn:d('sn',0),uOw:d('own',0),uHov:d('hov',-1),uSel:d('sel',-1),uSk:d('sk',new T.Color('#9fc0dc'))};
-    const m=this.mat=new T.MeshLambertMaterial({color:'#fff'});m.shadowSide=T.DoubleSide;m.name='houses';
+    const m=this.mat=new T.MeshLambertMaterial({color:'#fff'});m.shadowSide=T.DoubleSide;m.name='houses';m.defines={NO_RL:''};
     m.onBeforeCompile=s=>{Object.assign(s.uniforms,u);s.vertexShader=s.vertexShader.replace('#include <common>',VERT).replace('#include <begin_vertex>',VB);
       let l=T.ShaderChunk.lights_fragment_begin,i=l.indexOf('NUM_DIR_LIGHTS'),j=l.indexOf('RE_Direct(',i);l=l.slice(0,j)+'directLight.color*=gSu;gSl+=directLight.color;\n\t\t'+l.slice(j);
       s.fragmentShader=s.fragmentShader.replace('#include <common>',(this.small?'#define LITE\n':'')+HEAD).replace('#include <color_fragment>',COL).replace('#include <normal_fragment_begin>',NOR).replace('#include <emissivemap_fragment>','totalEmissiveRadiance+=gEm;').replace('#include <lights_fragment_begin>',l).replace('#include <opaque_fragment>',OUT)}}

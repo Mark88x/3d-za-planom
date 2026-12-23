@@ -1,6 +1,6 @@
 // Екран «Район»: справжні будинки навколо квартири, пошук адреси й п'ять головних чисел. Нічого гортати не треба.
 import * as T from 'three';
-import {World} from './world.js';import {Geo} from './geo.js';import {Walk} from './route.js';import {places,around} from './poi.js';import {Labels} from './labels.js';import {Orbita} from './orbita.js';import {Analiz} from './analiz.js';import {sunAt,toMs,kyivNow} from './sun.js';import {find,adr,esc} from './find.js';
+import {World} from './world.js';import {Geo} from './geo.js';import {Walk} from './route.js';import {places,around} from './poi.js';import {Labels} from './labels.js';import {Orbita} from './orbita.js';import {Analiz} from './analiz.js';import {sunAt,toMs,kyivNow} from './sun.js';import {find,adr,esc} from './find.js';import {fetchRelief,use} from './relief.js';
 const $=i=>document.getElementById(i),small=innerWidth<=760,calm=matchMedia('(prefers-reduced-motion:reduce)').matches,cv=$('cv');
 const now=kyivNow(),H={lat:49.803796,lng:24.00451,f:null,az:180};{const h=new URLSearchParams(location.hash.slice(1)),n=k=>{const v=parseFloat(h.get(k));return isFinite(v)?v:null};if(n('lat')&&n('lng')){H.lat=n('lat');H.lng=n('lng');H.f=n('f')}}
 let r,W,cam,lab,G=null,b=null,job=0,dpr=Math.min(devicePixelRatio||1,small?1.25:1.4),night=false,sel=null,all=[],walk=null;
@@ -8,9 +8,11 @@ try{r=new T.WebGLRenderer({canvas:cv,antialias:false,powerPreference:'high-perfo
 const say=t=>{$('msg').textContent=t||'';$('msg').hidden=!t};
 function size(){const w=cv.clientWidth,h=cv.clientHeight;r.setPixelRatio(1);r.setSize(Math.round(w*dpr),Math.round(h*dpr),false)}
 let alt=20;function sky(){let m=14*60;const s=sunAt(toMs(now,m),H.lat,H.lng);alt=night?-16:Math.max(s.alt,11);W.when?.(toMs(now,night?22*60:m),H.lat,H.lng);W.season(now);W.sun(night?300:s.az,alt);W.lights(1);r.toneMappingExposure=W.exposure(alt)}
+/* вежі зв'язку, труби й щогли на карті виглядали б як вузькі будинки з вікнами, а показувати їх не можна; військові заклади теж не підписуємо */
+const tidy=g=>{const bad=new Set([...g.B.filter(b=>b.t=='other'&&b.h>58&&b.h>4.5*Math.max(b.bb[2]-b.bb[0],b.bb[3]-b.bb[1])),...g.pois.filter(p=>/військ|гарнізон|казарм|воєн|military h|шпитал/i.test(p.n))]);if(!bad.size)return;const ok=q=>!bad.has(q);g.B=g.B.filter(ok);g.pois=g.pois.filter(ok);for(const m of[g.grid,g.pg])for(const[k,L]of m)if(L.some(q=>bad.has(q)))m.set(k,L.filter(ok))};
 async function put(lat,lng,n){const id=++job;say('Будую район…');H.lat=lat;H.lng=lng;$('nums').innerHTML='<p>Рахую…</p>';$('bc').hidden=true;
-  const g=new Geo(lat,lng);await g.load();if(id!=job)return;g.classify();if(!g.B.length){say('Карта не завантажилась. Перевірте інтернет і спробуйте ще раз.');return}
-  G=g;await W.ready;W.setGeo(G);await seat(0,0,n,id)}
+  const g=new Geo(lat,lng),[,rel]=await Promise.all([g.load(),fetchRelief(lat,lng,7000)]);if(id!=job)return;g.classify();if(!g.B.length){say('Карта не завантажилась. Перевірте інтернет і спробуйте ще раз.');return}
+  await W.ready;if(id!=job)return;G=g;tidy(G);use(rel,G);W.setGeo(G);await seat(0,0,n,id)}
 async function seat(x,y,n,id=++job){let f=null;const own=G.inside(x,y);if(own){const L=G.facades(own).filter(q=>q.az!=null);f=L.length?L.reduce((a,q)=>Math.hypot(q.x-x,q.y-y)<Math.hypot(a.x-x,a.y-y)?q:a):null}f??=G.snap(x,y,160)||G.snap(x,y,700);if(!f){say('Тут немає будинків. Спробуйте іншу адресу.');return}
   b=f.b||own;const ll=G.ll(f.x,f.y);H.lat=ll[0];H.lng=ll[1];H.az=f.az;H.f=Math.min(H.f||Math.max(1,Math.round((b.fl||1)*.6)),b.fl||1);sky();W.own(b);W.place(f.x,f.y,f.az,H.f);W.select(null);
   cam.b=b;cam.H=b.H||b.h||12;cam.G=G;cam.setHome({x:f.x,y:f.y,az:f.az,floor:H.f});const p=cam.pose(cam.h);p.x=(b.bb[0]+b.bb[2])/2;p.y=(b.bb[1]+b.bb[3])/2;p.d=Math.min(420,Math.max(150,p.d));p.tilt=Math.min(62,Math.max(46,p.tilt));cam.h.x=p.x;cam.h.y=p.y;cam.pp=p;cam.go(p,cam.first?0:900);cam.first=false;
