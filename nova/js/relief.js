@@ -77,7 +77,7 @@ export function ray(ox,oy,oz,dx,dy,dz,lim=9000){if(!on)return dy<-1e-4?oy/-dy:1e
 
 /* ---------- сітка всієї землі навколо (cx,cy): що далі, то грубша. Нею пишеться глибина, вона ж підкладка далеких місць і пагорби на обрії. Клітинки складено блоками 200 × 200 м, щоб підкладку не малювати там, де вже є докладна земля ---------- */
 let ms=null;
-export function mesh(cx,cy,small){cx=round(cx/200)*200;cy=round(cy/200)*200;if(ms&&ms.cx==cx&&ms.cy==cy)return ms;const P=[],Q=[],B=new Map(),R=small?[[25,600],[50,2400],[200,6000],[400,14400]]:[[12.5,600],[25,1200],[50,2400],[100,4800],[200,9600],[400,14400]];let r0=0;
+export function mesh(cx,cy,small){cx=round(cx/200)*200;cy=round(cy/200)*200;if(ms&&ms.cx==cx&&ms.cy==cy)return ms;const P=[],Q=[],B=new Map(),R=small?[[25,600],[50,2400],[200,6000],[400,14400]]:[[12.5,400],[25,800],[50,1600],[100,4800],[200,9600],[400,14400]];let r0=0;
   R.forEach(([s,r],k)=>{const n=2*r/s,n1=n+1,o=P.length/3,big=R[k+1]?.[0]/s||1,at=(i,j)=>h(cx-r+i*s,cy-r+j*s),e=max(s,C);
     for(let j=0;j<=n;j++)for(let i=0;i<=n;i++){const x=cx-r+i*s,y=cy-r+j*s;let z;if(abs(x-cx)<r0-1e-3&&abs(y-cy)<r0-1e-3)z=0;else{const H=(i==0||i==n)&&j%big,V=(j==0||j==n)&&i%big;if(H){const a=j-j%big;z=at(i,a)+(at(i,a+big)-at(i,a))*(j%big)/big}else if(V){const a=i-i%big;z=at(a,j)+(at(a+big,j)-at(a,j))*(i%big)/big}else z=h(x,y)}P.push(x,z,-y);const u=(h(x+e,y)-h(x-e,y))/(2*e),v=(h(x,y+e)-h(x,y-e))/(2*e),l=hypot(u,v,1);Q.push(-u/l*127,127/l,v/l*127,0)}
     for(let j=0;j<n;j++)for(let i=0;i<n;i++){const x=cx-r+(i+.5)*s,y=cy-r+(j+.5)*s;if(abs(x-cx)<r0&&abs(y-cy)<r0)continue;const a=o+j*n1+i,K=floor(x/200)+','+floor(y/200),L=B.get(K)||B.set(K,[]).get(K);L.push(a,a+1,a+n1+1,a,a+n1+1,a+n1)}r0=r});
