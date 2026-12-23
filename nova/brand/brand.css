@@ -1,0 +1,86 @@
+/* Мова оформлення Mark88x: елементи архітектурного креслення (розмірна лінія, вісь, виноска, позначка виду, лінійка, штамп).
+   Усі класи починаються з bk-, щоб не зачепити a.css. Кольори й шрифти беруться зі сторінки (--p --i --t --l --w --a --s), тут лише запасні значення.
+   Лінії малюються кольором тексту (currentColor), тож на темному досить поставити color. Дрібний текст 14 px, дотик від 40 px. */
+:root{--bk-lit:var(--a,#eda11a);--bk-off:transparent;--bk-axis:repeating-linear-gradient(90deg,currentColor 0 22px,transparent 22px 27px,currentColor 27px 29px,transparent 29px 34px)}
+
+/* Напис і знак. Шибки: .p — кожна, .lit — світиться */
+.bk-logo{display:inline-block;line-height:0;color:inherit}.bk-logo svg{display:block;height:var(--h,26px);width:auto;max-width:none;overflow:visible}
+.bk-logo .p{fill:var(--bk-off);transition:fill .5s}.bk-logo .p.lit{fill:var(--bk-lit)}
+.bk-logo .hit{fill:transparent;cursor:pointer}.bk-logo .hit:hover{fill:var(--bk-lit);fill-opacity:.32}.bk-logo .hit:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+
+/* Розмірна лінія: засічки під 45°, лінія заходить за виносні */
+.bk-dim{position:relative;display:block;height:30px;color:var(--t,#6d6458);font-size:14px;line-height:20px;text-align:center;font-variant-numeric:lining-nums;white-space:nowrap;
+ background:linear-gradient(currentColor,currentColor) 0 24px/100% 1px no-repeat,linear-gradient(currentColor,currentColor) 0 100%/1px 11px no-repeat,linear-gradient(currentColor,currentColor) 100% 100%/1px 11px no-repeat}
+.bk-dim::before,.bk-dim::after{content:"";position:absolute;top:23.5px;width:13px;height:2px;background:currentColor;transform:rotate(-45deg)}.bk-dim::before{left:-6px}.bk-dim::after{right:-6px}
+.bk-dim.v{display:inline-block;height:auto;width:30px;padding-left:11px;line-height:19px;writing-mode:vertical-rl;transform:rotate(180deg);
+ background:linear-gradient(currentColor,currentColor) 5px 0/1px 100% no-repeat,linear-gradient(currentColor,currentColor) 0 0/11px 1px no-repeat,linear-gradient(currentColor,currentColor) 0 100%/11px 1px no-repeat}
+.bk-dim.v::before,.bk-dim.v::after{left:-1px;right:auto;top:auto}.bk-dim.v::before{top:-1px}.bk-dim.v::after{bottom:-1px}
+
+/* Заголовок розділу: осьовий кружечок і штрихпунктирна вісь. Кружечок — посилання на сам розділ */
+.bk-h{position:relative}.bk-axis{display:flex;align-items:center;margin-bottom:22px;color:var(--t,#6d6458)}
+.bk-axis::after{content:"";flex:1;height:1px;background:var(--bk-axis);opacity:.6}
+.bk-ax{flex:none;width:40px;height:40px;border:1px solid currentColor;border-radius:50%;display:grid;place-items:center;font:500 17px/1 Commissioner,system-ui,sans-serif;font-style:normal;color:var(--i,#2a2722);text-decoration:none;transition:background-color .2s,color .2s}
+a.bk-ax:hover,.bk-ax.on{background:var(--i,#2a2722);color:var(--p,#f4f1eb)}
+
+/* Підпис до картинки з позначкою виду: стрілка показує, куди дивиться камера на плані (--az, 0 — вгору) */
+.bk-cap{display:flex;gap:12px;align-items:flex-start;margin-top:12px;color:var(--t,#6d6458)}.bk-cap b{display:block;font:400 19px/1.3 var(--s,"Source Serif 4",Georgia,serif);color:var(--i,#2a2722)}
+.bk-view{flex:none;width:32px;height:32px;margin-top:1px;transform:rotate(var(--az,0deg))}.bk-view circle{fill:var(--i,#2a2722)}.bk-view path{fill:none;stroke:var(--i,#2a2722);stroke-width:1.3;stroke-linejoin:round}
+
+/* Перемикач: масштабна лінійка, вибрана поділка зафарбована */
+.bk-seg{display:inline-flex;max-width:100%}.bk-seg button{position:relative;min-height:44px;padding:8px 18px 14px;font:inherit;color:var(--t,#6d6458);background:none;border:0;cursor:pointer;white-space:nowrap}
+.bk-seg button::before{content:"";position:absolute;left:0;right:-1px;bottom:0;height:7px;border:1px solid var(--i,#2a2722);transition:background-color .2s}.bk-seg button:last-child::before{right:0}
+.bk-seg button:hover{color:var(--i,#2a2722)}.bk-seg button:hover::before{background:var(--l,#d8d0c3)}.bk-seg button[aria-pressed=true]{color:var(--i,#2a2722)}.bk-seg button[aria-pressed=true]::before{background:var(--i,#2a2722)}
+.bk-seg button:focus-visible{outline:2px solid var(--i,#2a2722);outline-offset:3px}
+
+/* Кнопка: лінії перетинаються на кутах, як на рисунку від руки */
+.bk-btn{position:relative;display:inline-block;min-height:46px;padding:11px 24px;margin:6px;font:inherit;line-height:24px;color:var(--i,#2a2722);background:none;border:0;text-decoration:none;cursor:pointer;transition:background-color .2s,color .2s}
+.bk-btn::before,.bk-btn::after{content:"";position:absolute;pointer-events:none;color:var(--i,#2a2722);border:0 solid currentColor}.bk-btn::before{inset:-6px 0;border-width:0 1px}.bk-btn::after{inset:0 -6px;border-width:1px 0}
+.bk-btn:hover,.bk-btn.on{background:var(--i,#2a2722);color:var(--p,#f4f1eb)}.bk-btn:focus-visible{outline:2px solid var(--i,#2a2722);outline-offset:9px}.bk-btn[disabled]{opacity:.45;cursor:default}
+
+/* Легенда: зразки з контуром, як в умовних позначеннях. Колір у --c, штрихування класом h1 або h2 */
+.bk-key{display:flex;flex-wrap:wrap;gap:0 22px;margin:0;padding:0;list-style:none;font-size:14px;color:var(--t,#6d6458)}.bk-key>*{display:flex;align-items:center;gap:9px;min-height:40px;padding:0;font:inherit;color:inherit;background:none;border:0;text-align:left}.bk-key button{display:flex;align-items:center;gap:9px;min-height:40px;padding:0;font:inherit;color:inherit;background:none;border:0;text-align:left;cursor:pointer}.bk-key button:hover{color:var(--i,#2a2722)}
+.bk-key i{flex:none;width:26px;height:16px;border:1px solid var(--i,#2a2722);background-color:var(--c,transparent)}.bk-key button:hover i{outline:1px solid var(--i,#2a2722);outline-offset:1px}
+.bk-key .h1,.bk-cut{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='6' height='6'%3E%3Cpath d='M-1 1l2-2M0 6l6-6M5 7l2-2' stroke='%232a2722' stroke-width='.9' fill='none'/%3E%3C/svg%3E")}.bk-key .h2{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='6' height='6'%3E%3Cpath d='M-1 1l2-2M0 6l6-6M5 7l2-2M-1 5l2 2M0 0l6 6M5-1l2 2' stroke='%232a2722' stroke-width='.9' fill='none'/%3E%3C/svg%3E")}
+/* Штрихування зрізу: смуга між великими частинами сторінки */
+.bk-cut{height:15px;border:solid var(--i,#2a2722);border-width:1.5px 0}
+
+/* Підказка: виноска з поличкою. Точка стоїть на предметі (left/top), текст над нею; .l — поличка ліворуч */
+.bk-tip{position:absolute;z-index:5;width:0;height:0;pointer-events:none;font-size:14px;line-height:1.3;color:var(--i,#2a2722)}
+.bk-tip::before{content:"";position:absolute;left:-4px;top:-4px;width:8px;height:8px;border-radius:50%;background:var(--i,#2a2722);box-shadow:0 0 0 2px var(--w,#fffdf9)}
+.bk-tip::after{content:"";position:absolute;left:0;top:-1px;width:44px;height:1.5px;background:var(--i,#2a2722);transform-origin:0 50%;transform:rotate(-50deg);box-shadow:0 0 0 1px #fffdf966}
+.bk-tip span{position:absolute;left:28px;bottom:34px;white-space:nowrap;padding:7px 12px 7px;background:var(--w,#fffdf9);border-bottom:1.5px solid var(--i,#2a2722)}.bk-tip b{font-weight:500}.bk-tip em{font-style:normal;color:var(--t,#6d6458);margin-left:8px;font-variant-numeric:tabular-nums}
+.bk-tip.l::after{transform:rotate(-130deg)}.bk-tip.l span{left:auto;right:28px}
+
+/* Картка предмета: креслення в масштабі, назва, дії */
+.bk-card{width:296px;max-width:100%;padding:18px 20px 12px;background:var(--w,#fffdf9);border:1px solid var(--i,#2a2722);color:var(--i,#2a2722)}
+.bk-card .hd2{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}.bk-card h3{font:400 23px/1.2 var(--s,"Source Serif 4",Georgia,serif);margin:0;letter-spacing:-.012em}.bk-card .x{flex:none;width:40px;height:40px;margin:-9px -11px -9px 0;border:0;background:none;cursor:pointer;display:grid;place-items:center;color:var(--t,#6d6458)}.bk-card .x:hover{color:var(--i,#2a2722)}.bk-card .x svg{width:18px}
+.bk-card dl{margin:10px 0 0;font-size:15px}.bk-card dl div{display:flex;justify-content:space-between;gap:16px;padding:7px 0;border-top:1px solid var(--l,#d8d0c3)}.bk-card dt{color:var(--t,#6d6458)}.bk-card dd{margin:0;text-align:right;font-variant-numeric:lining-nums}
+.bk-card .act{display:flex;flex-wrap:wrap;gap:0 20px;border-top:1px solid var(--l,#d8d0c3)}.bk-card .act>*{min-height:44px;padding:0;border:0;background:none;font:inherit;color:inherit;cursor:pointer;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:5px;text-decoration-color:var(--l,#d8d0c3);line-height:44px}.bk-card .act>*:hover{text-decoration-color:currentColor}
+.bk-plan{display:block;width:100%;height:auto;margin-top:12px;overflow:visible}.bk-plan .o{fill:#f4f1eb;stroke:var(--i,#2a2722);stroke-width:1.5}.bk-plan image{pointer-events:none}.bk-plan .o.im{fill:none;stroke-width:1}.bk-plan .d{stroke:var(--t,#6d6458);stroke-width:1;fill:none}.bk-plan .k{stroke:var(--i,#2a2722);stroke-width:2}.bk-plan text{font:400 14px Commissioner,system-ui,sans-serif;fill:var(--i,#2a2722);text-anchor:middle}
+
+@media(max-width:560px){.bk-card.sheet{position:fixed;left:0;right:0;top:auto;bottom:0;z-index:20;width:auto;border-width:1px 0 0}} /* .sheet — на телефоні картка знизу екрана */
+
+/* Виносна лінія між предметом і карткою (brand.js: lead) */
+.bk-lead{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}.bk-lead path{fill:none;stroke:var(--i,#2a2722);stroke-width:1.3}.bk-lead path.u{stroke:var(--w,#fffdf9);stroke-width:4;stroke-opacity:.55}.bk-lead circle{fill:var(--i,#2a2722);stroke:var(--w,#fffdf9);stroke-width:2}
+
+/* Стрілка півночі й масштабна лінійка: на карті й у 3D-вікні */
+.bk-north{display:inline-grid;place-items:center;width:44px;height:44px;padding:0;border:0;background:none;color:inherit;cursor:pointer}.bk-north svg{width:40px;height:40px;overflow:visible;transform:rotate(var(--az,0deg))}.bk-north .f{fill:currentColor}.bk-north .g,.bk-north circle{fill:none;stroke:currentColor;stroke-width:1.2;stroke-linejoin:round}.bk-north text{font:600 11px Commissioner,system-ui,sans-serif;fill:currentColor;text-anchor:middle}
+.bk-bar{display:inline-block;font-size:14px;line-height:1;color:inherit;font-variant-numeric:lining-nums}.bk-bar .n{display:flex;justify-content:space-between;margin:0 -.6em 5px}.bk-bar .s{display:grid;grid-template-columns:repeat(4,1fr);height:6px;border:1px solid currentColor}.bk-bar .s i:nth-child(odd){background:currentColor}
+
+/* Тихий підпис у куті 3D-вікна й карти. Лівий нижній кут: правий зайнятий підписом OpenStreetMap */
+.bk-wm{position:absolute;left:16px;bottom:14px;z-index:2;pointer-events:none;color:#fffdf9;opacity:.82;line-height:0;filter:drop-shadow(0 0 1px #0007) drop-shadow(0 1px 3px #0004)}.bk-wm.r{left:auto;right:16px}.bk-wm.ink{color:#2a2722;opacity:.62;filter:drop-shadow(0 0 2px #fffc)}.bk-wm svg{display:block;height:17px;width:auto}.bk-wm .p,.bk-wm .p.lit{fill:none}
+
+/* Рисунок і фото одного кадру зі шторкою: два img (перший — фото, другий — рисунок) і input range; brand.js: wipe */
+.bk-wipe{position:relative;overflow:hidden;--x:46%}.bk-wipe img{display:block;width:100%;height:auto}.bk-wipe img+img{position:absolute;inset:0;height:100%;object-fit:cover;clip-path:inset(0 calc(100% - var(--x)) 0 0)}
+.bk-wipe::after{content:"";position:absolute;top:0;bottom:0;left:var(--x);width:1px;margin-left:-.5px;background:var(--i,#2a2722);pointer-events:none}.bk-wipe i{position:absolute;left:var(--x);bottom:18px;width:44px;height:44px;margin-left:-22px;border:1px solid var(--i,#2a2722);border-radius:50%;background:var(--p,#f4f1eb);z-index:1;pointer-events:none;display:grid;place-items:center}.bk-wipe i::before{content:"";width:20px;height:9px;background:linear-gradient(currentColor,currentColor) 50%/14px 1.5px no-repeat;border:solid currentColor;border-width:0 1.5px}
+.bk-wipe input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:ew-resize;touch-action:pan-y;z-index:2}.bk-wipe:focus-within i{outline:2px solid var(--i,#2a2722);outline-offset:3px}
+
+/* Кутовий штамп */
+.bk-stamp{border:2px solid var(--i,#2a2722);display:grid;grid-template-columns:minmax(0,1.35fr) repeat(3,minmax(0,.78fr));color:var(--i,#2a2722);background:var(--i,#2a2722);gap:1px;font-size:16px;line-height:1.45}
+.bk-stamp>div{background:var(--p,#f4f1eb);padding:12px 18px 14px;min-width:0}.bk-stamp .t{display:block;font-size:14px;line-height:1.3;color:var(--t,#6d6458);margin-bottom:3px}.bk-stamp .n{font:400 21px/1.3 var(--s,"Source Serif 4",Georgia,serif);font-variant-numeric:lining-nums}
+.bk-stamp .br{grid-row:span 3;display:flex;flex-direction:column;justify-content:space-between;gap:22px;padding:24px 24px 18px}.bk-stamp .br .bk-logo{--h:auto}.bk-stamp .br .bk-logo svg{width:100%;height:auto;max-width:372px}.bk-stamp .br p{margin:0;color:var(--t,#6d6458);min-height:1.45em}
+.bk-stamp .w2{grid-column:span 2}.bk-stamp .w3{grid-column:span 3}.bk-stamp .src{grid-column:1/-1;font-size:14px;color:var(--t,#6d6458)}.bk-stamp a{color:inherit;text-underline-offset:4px;text-decoration-thickness:1px}
+.bk-stamp .go{display:flex;flex-direction:column;justify-content:center;text-decoration:none;background:var(--p,#f4f1eb);padding:12px 18px 14px;transition:background-color .2s,color .2s}.bk-stamp .go:hover{background:var(--i,#2a2722);color:var(--p,#f4f1eb)}.bk-stamp .go:hover .t{color:inherit}
+@media(max-width:900px){.bk-stamp{grid-template-columns:1fr 1fr}.bk-stamp .br,.bk-stamp .w2,.bk-stamp .w3{grid-column:1/-1}}
+@media(max-width:560px){.bk-stamp>div,.bk-stamp .go{padding:10px 14px 12px}.bk-stamp .br{padding:20px 14px 14px}.bk-seg button{padding-left:12px;padding-right:12px}}
+@media(prefers-reduced-motion:reduce){.bk-logo .p,.bk-btn,.bk-ax,.bk-seg button::before,.bk-stamp .go{transition:none}}

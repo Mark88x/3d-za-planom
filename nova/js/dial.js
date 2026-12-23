@@ -1,0 +1,24 @@
+// План квартири в компасі: сонце тягнеться по колу, саме коло крутить будинок, кімнати натискаються
+import {S,X,$,A,R,ROOMS,WIN,norm,rel,sunNow,poke} from './state.js';
+const cx=370,cy=320,RR=585,kk=.913,P=(a,r=RR)=>[cx+r*Math.sin(a*R),cy-r*Math.cos(a*R)],arc=(a,b,r)=>{const d=(b-a+360)%360;return`M${P(a,r)}A${r} ${r} 0 ${d>180?1:0} 1 ${P(b,r)}`};
+// підлоги кімнат: натискається вся кімната, а не лише точка зйомки
+const FLOOR=[[0,'0,0 400,0 400,230 0,230'],[2,'0,230 400,230 400,500 0,500'],[3,'412,0 740,0 740,420 412,420'],[4,'412,432 740,432 740,640 412,640']];
+let pats,wns,lets;const set=(e,o)=>{for(const k in o)e.setAttribute(k,o[k])};
+export function initDial({room,hall,attach,stop,save}){
+  const Xx=x=>cx+(x-cx)*kk,Yy=y=>cy+(y-cy)*kk,el=$('dial');
+  el.innerHTML=`<defs>${WIN.map((w,i)=>`<clipPath id="k${i}"><rect x="${w.room[0]}" y="${w.room[1]}" width="${w.room[2]-w.room[0]}" height="${w.room[3]-w.room[1]}"/></clipPath>`).join('')}<clipPath id="kp"><rect x="-59.7" y="-49.6" width="859.4" height="739.2"/></clipPath></defs><circle class="ring" cx="${cx}" cy="${cy}" r="${RR}"/><path id="darc" class="darc"/><circle id="grab" cx="${cx}" cy="${cy}" r="${RR}" fill="none" stroke="transparent" stroke-width="140"/><g id="lets" pointer-events="none">${[['Пн',0],['Сх',90],['Пд',180],['Зх',270]].map(([t,a])=>`<g class="${a?'':'n'}" data-a="${a}"><circle r="56"/><text y="20">${t}</text></g>`).join('')}</g>
+<g clip-path="url(#kp)"><image href="i/top.jpg" x="-59.7" y="-49.6" width="859.4" height="739.2" preserveAspectRatio="none"/><image id="pdr" href="i/plan_crop.png" x="-59.7" y="-49.6" width="859.4" height="739.2" preserveAspectRatio="none" style="display:none"/></g>
+<g class="frs" transform="translate(${cx*(1-kk)} ${cy*(1-kk)}) scale(${kk})">${FLOOR.map(([i,p])=>`<polygon class="fr" data-i="${i}" points="${p}"><title>${ROOMS[i][1]}</title></polygon>`).join('')}<polygon class="fr" data-h="hall" points="0,512 400,512 400,640 0,640"><title>Хол, показати збоку</title></polygon></g>
+<g id="pat" transform="translate(${cx*(1-kk)} ${cy*(1-kk)}) scale(${kk})">${WIN.map((w,i)=>`<polygon class="sp" clip-path="url(#k${i})"/><line class="wn" x1="${w.x0}" y1="-14" x2="${w.x1}" y2="-14"/>`).join('')}</g><line id="ray"/>
+${ROOMS.map((c,i)=>{const x=Xx(c[2]),y=Yy(c[3]),a=Math.atan2(c[5]-c[3],c[4]-c[2]),f=Math.atan(18/c[6]),r=170,p=s=>`${x+r*Math.cos(a+s*f)} ${y+r*Math.sin(a+s*f)}`;return`<g class="cam" data-i="${i}" tabindex="0" role="button" aria-label="Подивитись: ${c[1]}"><title>${c[1]}</title><path class="v" d="M${x} ${y}L${p(-1)}A${r} ${r} 0 0 1 ${p(1)}Z"/><circle cx="${x}" cy="${y}" r="80" fill="transparent"/><circle class="c" cx="${x}" cy="${y}" r="22"/></g>`}).join('')}<g id="sund"><circle r="95" fill="transparent"/><circle class="k" r="36"/></g>`;
+  pats=A('#pat .sp');wns=A('#pat .wn');lets=A('#lets g');
+  const at=e=>{const b=el.getBoundingClientRect();return Math.atan2(e.clientX-b.x-b.width/2,-(e.clientY-b.y-b.height/2))/R};let d=null;
+  el.addEventListener('pointerdown',e=>{const sun=e.target.closest('#sund'),g=e.target.id=='grab';if(!sun&&!g)return;d=sun?{sun:1}:{a:at(e),z:S.az};el.setPointerCapture(e.pointerId);e.preventDefault();stop()});
+  el.addEventListener('pointermove',e=>{if(!d)return;if(d.sun){const w=norm(at(e)+S.az);let b=1e9,t=S.to;for(let m=0;m<1440;m+=4){const v=Math.abs(((sunNow(S.D,m).az-w+540)%360)-180);if(v<b){b=v;t=m}}S.to=t}else{S.az=norm(d.z-(at(e)-d.a));S.turn=1;poke(1)}});
+  for(const n of['pointerup','pointercancel'])el.addEventListener(n,()=>{if(!d)return;const q=d;d=null;q.sun?save():attach()});
+  el.addEventListener('click',e=>{const g=e.target.closest('[data-i],[data-h]');if(g)g.dataset.h?hall():room(+g.dataset.i)});
+  el.addEventListener('keydown',e=>{const g=e.target.closest('.cam');if(g&&(e.key=='Enter'||e.key==' ')){e.preventDefault();room(+g.dataset.i)}});
+  $('td').onclick=e=>{const v=$('pdr').style.display=='none';$('pdr').style.display=v?'':'none';e.currentTarget.setAttribute('aria-pressed',v);e.currentTarget.textContent=v?'Показати 3D-план':'Показати креслення'}}
+export function dial(s,on){const dc=X.dc;for(const g of lets)g.setAttribute('transform',`translate(${P(rel(+g.dataset.a))})`);if(dc.rise!==null&&dc.set!==null)$('darc').setAttribute('d',arc(rel(sunNow(S.D,dc.rise).az),rel(sunNow(S.D,dc.set).az),RR));
+  const r=rel(s.az),p=P(r),q=P(r,430),up=s.alt>-.3;$('sund').setAttribute('transform',`translate(${p})`);$('sund').style.opacity=up?1:.35;set($('ray'),{x1:p[0],y1:p[1],x2:q[0],y2:q[1],class:on[0]||on[1]?'on':''});$('ray').style.display=up?'':'none';
+  WIN.forEach((w,i)=>{wns[i].classList.toggle('on',on[i]);if(!on[i])return pats[i].setAttribute('points','');const t=100/Math.tan(Math.max(s.alt,1.2)*R),dx=-Math.sin(r*R),dy=Math.cos(r*R),a=w.z0*t,b=Math.min(w.z1*t,3000),f=(x,d)=>`${(x+dx*d).toFixed(1)},${(dy*d).toFixed(1)}`;pats[i].setAttribute('points',`${f(w.x0,a)} ${f(w.x1,a)} ${f(w.x1,b)} ${f(w.x0,b)}`)})}
