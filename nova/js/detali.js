@@ -2,22 +2,28 @@
 // Розріз (doll.js) знає форму, кошторис (kosht.js) знає гроші, тут лише зв'язок між ними й шар виносок над полотном.
 import {$,A,cl,calm,small,poke,esc,S,go} from './state.js';
 import {Kosht,grn} from './kosht.js';
+import {Konst} from './konst.js';
 let D,K=null,cv,box,to=0,room=null,started=false,mine=false,sel=null,auto=null,near=false,svg=null;const tags=new Map();
 export const kosht={color(c){K?.color(c)},async price(id){const k=await loadK();const d=k?.D?.i[id];return!d||d.no?null:grn(k.calc(id).sum)}};
 export const visible=()=>near,doll=()=>D;
-let kp=null;const loadK=()=>kp??=(async()=>{const O=await D_.objs;K=new Kosht($('ks'),{objects:O,on:{focus:(id,k)=>focus(id,k,'k'),hover:id=>{D?.glow?.(id);poke(4)},change(){}}});await K.load();K.color(S.col);K.room(room);return K})().catch(e=>{console.error(e);kp=null;return null});
+let kp=null;const loadK=()=>kp??=(async()=>{const O=await D_.objs;K=new Kosht($('ks'),{objects:O,on:{focus:(id,k)=>focus(id,k,'k'),hover:id=>{D?.glow?.(id);poke(4)},change(){D?.hide?.(K.ids.filter(i=>!K.isOn(i)&&K.D.items[i]&&!K.D.items[i].no));poke(8)}}});await K.load();K.room(room);return K})().catch(e=>{console.error(e);kp=null;return null});
+/* конструктор: стає, коли готові й модель, і гроші; рядок #k=… відкриває чужий варіант */
+let C=null;const K0=new URLSearchParams(location.hash.slice(1)).get('k');export const konst=()=>C;
+async function loadC(){if(C||!D)return;const k=await loadK();if(!k)return;const c=new Konst(D,k,$('kn'),{objects:await D_.objs,on:{change(){poke(60)}}});try{await c.load();if(K0)await c.apply(K0);C=c;poke(60)}catch(e){console.error(e);$('kn').innerHTML='<p class="wait">Меблі для заміни не завантажились. Оновіть сторінку.</p>'}}
+export function tab(p){for(const b of A('#pnt button'))b.setAttribute('aria-pressed',b.dataset.p==p);$('kn').hidden=p!='kn';$('ks').hidden=p!='ks'}
 let D_={objs:Promise.resolve([])};const OB=new Map();
 
-const set=n=>{to=cl(n,0,1);const e=$('ex');e.value=Math.round(to*1000)/10;e.setAttribute('aria-valuetext',to<.03?'зібрано':to>.97?'повністю розкладено':`розкладено на ${Math.round(to*100)} %`);D?.explode(to,room);poke(4)};
+const set=n=>{to=cl(n,0,1);const e=$('ex');e.value=Math.round(to*1000)/10;e.setAttribute('aria-valuetext',to<.03?'зібрано':to>.97?'повністю розкладено':`розкладено на ${Math.round(to*100)} %`);D?.explode(to,room);if(to>.05&&was<=.05){C?.select(null);tab('ks')}else if(to<=.05&&was>.05)tab('kn');was=to;poke(4)};let was=0;
 function glide(x){cancelAnimationFrame(auto);if(calm)return set(x);const a=to,t0=performance.now(),d=1400+1500*Math.abs(x-a);const f=()=>{const t=Math.min(1,(performance.now()-t0)/d),k=t<.5?2*t*t:1-(2-2*t)**2/2;set(a+(x-a)*k);if(t<1)auto=requestAnimationFrame(f)};auto=requestAnimationFrame(f)}
 export function pickRoom(r,ms=900){room=r||null;A('#exr button').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.r||null)==room));sel=null;D?.focus(null);D?.explode(to,room);D?.camera?.(room,calm?0:ms);K?.room(room);if(to<.05&&room)glide(1);poke(30)}
-export function focus(id,k=null,from){sel=id??null;D?.focus(sel,k);if(sel&&from!='k')K?.pick(sel,k);if(sel&&to<.05&&from!='k')glide(.6);poke(20)}
+export function focus(id,k=null,from){if(id)tab('ks');sel=id??null;D?.focus(sel,k);if(sel&&from!='k')K?.pick(sel,k);if(sel&&to<.05&&from!='k')glide(.6);poke(20)}
 const clear=()=>{if(sel===null)return;sel=null;D?.focus(null);K?.pick(null);poke(10)};
 // з кадру кімнати: під'їхати сюди вже з розкладеним предметом
 export function show(o){mine=true;start();go($('detali'));const f=()=>{if(!D?.ready)return setTimeout(f,150);const r=['living','kitchen','bed','bath','hall'].includes(o.room)?o.room:null;if(room!=r)pickRoom(r);glide(1);setTimeout(()=>focus(o.id),calm?0:900)};loadK();f()}
 
 export function initDetali(o){D=o.D;D_=o;setTimeout(loadK,2600);Promise.resolve(o.objs).then(L=>{for(const q of Array.isArray(L)?L:Object.values(L||{}))OB.set(q.id,q)}).catch(()=>{});box=$('detali');cv=$('dl');if(!D){$('dw').parentElement.hidden=true;loadK();return}
   $('exr').onclick=e=>{const b=e.target.closest('button');if(b){mine=true;pickRoom(b.dataset.r)}};
+  $('pnt').onclick=e=>{const b=e.target.closest('button');if(b){tab(b.dataset.p);if(b.dataset.p=='kn'&&to>.05)glide(0)}};
   $('ex').oninput=e=>{mine=true;cancelAnimationFrame(auto);set(e.target.value/100)};
   svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('aria-hidden','true');$('exl').append(svg);
   $('exl').onclick=e=>{const b=e.target.closest('button');if(b){const t=tags.get(b.dataset.t);t&&focus(t.id,t.k)}};
@@ -26,9 +32,9 @@ export function initDetali(o){D=o.D;D_=o;setTimeout(loadK,2600);Promise.resolve(
   cv.addEventListener('pointerdown',()=>{mine=true;$('dw').classList.add('spun')});addEventListener('keydown',e=>{if(e.key=='Escape'&&near)clear()});
   cv.addEventListener('keydown',e=>{const t={ArrowLeft:[-15,0],ArrowRight:[15,0],ArrowUp:[0,8],ArrowDown:[0,-8]}[e.key];if(t){e.preventDefault();D.turn?.(...t);poke(20)}else if(e.key=='+'||e.key=='='||e.key=='-'){D.zoom?.(e.key=='-'?1.15:1/1.15);poke(20)}});
   new IntersectionObserver(([e])=>{near=e.isIntersecting;if(near){start();poke(4)}},{rootMargin:'600px'}).observe($('dw'));
-  new IntersectionObserver(([e],ob)=>{if(!e.isIntersecting)return;ob.disconnect();const f=()=>D.ready?(!mine&&!calm&&glide(1)):setTimeout(f,200);setTimeout(f,450)},{threshold:.55}).observe($('dw'))}
+  new IntersectionObserver(([e],ob)=>{if(!e.isIntersecting)return;ob.disconnect();},{threshold:.55}).observe($('dw'))}
 $('ks').addEventListener('click',e=>{if(e.target.closest('[data-a=back]')){sel=null;D?.focus(null);poke(10)}});
-function start(){if(started||!D)return;started=true;D.attach(cv);D.load().then(()=>{D.explode(to,room);D.camera?.(room,0);poke(10)}).catch(e=>console.error(e));loadK()}
+function start(){if(started||!D)return;started=true;D.attach(cv);D.load().then(()=>{D.explode(to,room);D.camera?.(room,0);poke(10);return loadC()}).catch(e=>console.error(e));loadK()}
 
 /* ---------- виноски: дві колонки обабіч, рядки стоять рівним кроком і плавно переїжджають, коли квартиру крутять ---------- */
 const cross=(a,b,c,d)=>{const s=(p,q,r)=>(q[0]-p[0])*(r[1]-p[1])-(q[1]-p[1])*(r[0]-p[0]);return s(a,b,c)*s(a,b,d)<0&&s(c,d,a)*s(c,d,b)<0};

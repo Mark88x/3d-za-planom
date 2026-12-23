@@ -91,7 +91,7 @@ gl_FragColor=vec4(oetf(g*uQ.y),1.);return;
 c=AgXToneMapping(c);
 #ifdef GRADE
 float m1=max(c.r,max(c.g,c.b)),y=dot(c,vec3(.2126,.7152,.0722)),st=(m1-min(c.r,min(c.g,c.b)))/max(m1,1e-4),gn=clamp((c.g-max(c.r*1.02,c.b))/max(m1,1e-4)*5.,0.,1.);   // насичене вже не підсилюємо, зелень тихіша
-c=max(mix(vec3(y),c,mix(1.21-.23*uQ.z,.98-.06*uQ.z,smoothstep(.30,.80,st))*(1.-.10*gn)),0.);c=oetf(c);c+=.30*c*(1.-c)*(2.*c-uQ.w);   // S-крива тієї ж сили, що в кімнатах, але опора нижча: темне не чавимо
+c=max(mix(vec3(y),c,mix(1.27-.27*uQ.z,1.-.08*uQ.z,smoothstep(.30,.80,st))*(1.-.17*gn)),0.);c=oetf(c);c+=(.72-.40*uQ.z)*c*(1.-c)*(2.*c-uQ.w);   // удень S-крива сильніша, ніж у кімнатах: згори серпанок з'їдає контраст; уночі темне не чавимо
 y=dot(c,vec3(.299,.587,.114));c*=mix(vec3(.982,.997,1.022),vec3(1.012,1.,.984),smoothstep(.12,.78,y));
 #else
 c=oetf(c);
@@ -116,7 +116,7 @@ const mx=(p,k)=>p[0]+(p[1]-p[0])*k;
 export class Post{
   constructor(renderer,{small=false}={}){
     this.r=renderer;this.small=!!small;this.K=small?4:2;this.ao=1;this.glow=1;this.grade=1;this.edge=1;this.dbg=0;this.W=this.H=this.w=this.h=0;this.calm=0;this.fr=0;this.can=!!renderer.getContext().getExtension('EXT_color_buffer_float');
-    this.look={thr:[1.5,.50],knee:[.45,.25],glow:[small?0:.10,1.05],wide:[.55,.64],piv:[.80,.26],rad:4.5,edge:[.05,.14,.55]};   // [день, ніч]: поріг і м'якість сяйва, його сила й ширина, опора контрасту; радіус затінення, м
+    this.look={thr:[1.5,.50],knee:[.45,.25],glow:[small?0:.10,1.05],wide:[.55,.64],piv:[.90,.26],rad:4.5,edge:[.05,.14,.55]};   // [день, ніч]: поріг і м'якість сяйва, його сила й ширина, опора контрасту; радіус затінення, м
     const V2=T.Vector2,V4=T.Vector4,u=this.u={tC:{value:null},tD:{value:null},tZ:{value:null},tA:{value:null},tB:{value:null},uZ:{value:new V2()},uL:{value:new V2()},uM:{value:new V2()},uVf:{value:new V4()},uVh:{value:new V4()},uU:{value:new V4()},uO:{value:new V2()},
       uF:{value:new V2()},uG:{value:new V4(1,1.2,.5,0)},uQ:{value:new V4()},uFar:{value:1e4},uR:{value:new V4()},uE:{value:new V4()},uSd:{value:new T.Vector3()},uS:{value:[0,1,2].map(()=>new T.Matrix4())},uN:{value:0},tS0:{value:null},tS1:{value:null},tS2:{value:null}};
     const m=(n,f,x={},d={},o={})=>new T.ShaderMaterial({name:'пост-'+n,vertexShader:VS,fragmentShader:f,uniforms:x,defines:d,depthTest:false,depthWrite:false,blending:T.NoBlending,toneMapped:false,...o}),K=this.K,v2=()=>({value:new V2()});

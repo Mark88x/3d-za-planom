@@ -23,7 +23,7 @@ function blit(cv,w,h,draw){r3.setRenderTarget(null);r3.setViewport(0,0,w,h);r3.s
 const px=(el,ar,max=BW,k=q)=>{const w=Math.min(Math.round(Math.max(el.clientWidth,el.clientHeight/ar)*Math.min(devicePixelRatio||1,1.6)*k),max,BW,Math.floor(BH/ar));return[w,Math.round(w*ar)]};
 const pane=()=>ROOMS[S.room][10],state=(s,i,lamp)=>({rel:rel(s.az),alt:s.alt,hv:vis(i,s),col:S.col,lamp,moon:s.alt<-5?moonNow(i):null});
 function paintRoom(s){const c=ROOMS[S.room],e=$('cv');if(!Q.ready(c[0]))return;const[w,h]=px(e,.7,1400);if(c[7]!==null)W.window(86,1.4);const g=blit(e,w,h,()=>Q.draw(c[0],state(s,c[7],S.rv[pane()]),w,h));if(!g)return;Fr.blend(e,g);e.classList.add('ok')}
-function paintDetali(s,dt){if(!D?.ready)return;const e=$('dl'),[w,h]=px(e,e.clientHeight/e.clientWidth);if(blit(e,w,h,()=>D.draw({rel:rel(s.az),alt:s.alt,hv:[vis(0,s),vis(1,s)],lamp:S.lv,col:S.col},w,h,e)))e.classList.add('ok');De.callouts(dt)}
+function paintDetali(s,dt){if(!D?.ready)return;const e=$('dl'),[w,h]=px(e,e.clientHeight/e.clientWidth);if(blit(e,w,h,()=>D.draw({rel:rel(s.az),alt:s.alt,hv:[vis(0,s),vis(1,s)],lamp:S.lv,col:{}},w,h,e)))e.classList.add('ok');De.callouts(dt)}
 function paintStage(s){const e=$('v3'),m=Pl.frame();if(!m)return;
   if(m=='out'){if(!X.built)return;const[w,h]=px(e,e.clientHeight/e.clientWidth);blit(e,w,h,()=>{r3.toneMappingExposure=W.exposure?W.exposure(s.alt):1.15+.35*(1-ss(8,38,s.alt))+.55*(1-ss(-9,1,s.alt));W.outside(w,h)});Pl.lab.draw(e.clientWidth,e.clientHeight);Pl.gauges()}
   else{const[w,h]=px(e,.7,1400);if(!Q.ready('win'))return;W.window(52,1.12);blit(e,w,h,()=>Q.draw('win',state(s,0,S.rv[0]),w,h))}e.classList.add('ok')}

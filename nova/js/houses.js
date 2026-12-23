@@ -276,7 +276,7 @@ if(md==0){
 if(uSn>0.&&gN.y>.4){float n=nn(wp.xz*.33)*.40+(px<1.2?mix(nn(wp.xz*1.3),.5,smoothstep(.3,1.2,px)):.5)*.30+(px<.35?mix(nn(wp.xz*4.7),.5,smoothstep(.08,.35,px)):.5)*.30,k=smoothstep(.45,.85,gN.y);float s=smoothstep(-.17,.17,uSn*1.06*k-.04-(n+(1.-tex)*.35)*mix(1.38,.98,smoothstep(.95,.995,gN.y)));alb=mix(alb,vec3(.76,.79,.83)*(.90+.18*big)*mix(1.,tex,.42),s*.96);gG*=1.-s;gEm*=1.-s;}
 bool hv=abs(vi.x-uHov)<.5,sl=abs(vi.x-uSel)<.5;if(hv)alb=min(alb*vec3(1.30,1.13,.80)+vec3(.022,.014,.0),vec3(.92));if(sl){alb=min(pow(alb,vec3(1.12))*vec3(1.30,1.15,.84)+vec3(.012,.008,.0),vec3(.92));}
 if(vi.y<0.)alb=min(alb*mix(vec3(1.),vec3(1.07,1.01,.92),uOw),vec3(.92));
-gEm*=uNt*uLit;if(edge>0.){float dk=mix(1.,.30,uNt);if(sl)gEm+=vec3(1.,.70,.26)*2.6*dk;if(vi.y<0.)gEm+=vec3(1.,.60,.17)*1.0*uOw*dk;}
+gEm*=uNt*(1.8-.8*uNt)*uLit*1.45;if(edge>0.){float dk=mix(1.,.30,uNt);if(sl)gEm+=vec3(1.,.70,.26)*2.6*dk;if(vi.y<0.){gEm+=mix(vec3(1.,.40,.03)*.95,vec3(1.,.60,.17)*.36,uNt)*uOw;alb*=1.-.8*uOw*(1.-uNt);}}
 diffuseColor.rgb=alb*ao;}`;
 const NOR=`float faceDirection=gl_FrontFacing?1.:-1.;vec3 normal=normalize((viewMatrix*vec4(gN,0.)).xyz);vec3 nonPerturbedNormal=normal;`;
 const OUT=`if(gG>.01){vec3 n=normalize(normalize(vN)+gT*gW*.045+vec3(0.,(fract(gW*17.)-.5)*.03,0.)),r=reflect(gV,n);float fr=min(1.,.13+1.35*pow(1.-max(-dot(gV,n),0.),5.)),k=smoothstep(-.06,.20,r.y+.05*gW);
