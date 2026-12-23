@@ -24,8 +24,8 @@ const px=(el,ar,max=BW,k=q)=>{const w=Math.min(Math.round(Math.max(el.clientWidt
 const pane=()=>ROOMS[S.room][10],state=(s,i,lamp)=>({rel:rel(s.az),alt:s.alt,hv:vis(i,s),col:S.col,lamp,moon:s.alt<-5?moonNow(i):null});
 function paintRoom(s){const c=ROOMS[S.room],e=$('cv');if(!Q.ready(c[0]))return;const[w,h]=px(e,.7,1400);if(c[7]!==null)W.window(86,1.4);const g=blit(e,w,h,()=>Q.draw(c[0],state(s,c[7],S.rv[pane()]),w,h));if(!g)return;Fr.blend(e,g);e.classList.add('ok')}
 function paintDetali(s,dt){if(!D?.ready)return;const e=$('dl'),[w,h]=px(e,e.clientHeight/e.clientWidth);if(blit(e,w,h,()=>D.draw({rel:rel(s.az),alt:s.alt,hv:[vis(0,s),vis(1,s)],lamp:S.lv,col:{}},w,h,e)))e.classList.add('ok');De.callouts(dt)}
-function paintStage(s){const e=$('v3'),m=Pl.frame();if(!m)return;
-  if(m=='out'){if(!X.built)return;const[w,h]=px(e,e.clientHeight/e.clientWidth);blit(e,w,h,()=>{r3.toneMappingExposure=W.exposure?W.exposure(s.alt):1.15+.35*(1-ss(8,38,s.alt))+.55*(1-ss(-9,1,s.alt));W.outside(w,h)});Pl.lab.draw(e.clientWidth,e.clientHeight);Pl.gauges()}
+let bn=0;function paintStage(s){const e=$('v3'),m=Pl.frame();if(!m)return;
+  if(m=='out'){if(!X.built)return;const[w,h]=px(e,e.clientHeight/e.clientWidth);blit(e,w,h,()=>{r3.toneMappingExposure=W.exposure?W.exposure(s.alt):1.15+.35*(1-ss(8,38,s.alt))+.55*(1-ss(-9,1,s.alt));W.outside(w,h)});Pl.lab.draw(e.clientWidth,e.clientHeight);Pl.gauges();const bz=W.busy?1:0;bn=bz?bn+1:0;$('stage').classList.toggle('busy',bn>25)}
   else{const[w,h]=px(e,.7,1400);if(!Q.ready('win'))return;W.window(52,1.12);blit(e,w,h,()=>Q.draw('win',state(s,0,S.rv[0]),w,h))}e.classList.add('ok')}
 function paintSky(){const e=$('sky'),[w,h]=px(e,e.clientHeight/e.clientWidth,1500,Math.max(q,.8));sX.asp.value=e.clientWidth/e.clientHeight;r3.toneMappingExposure=1;blit(e,w,h,()=>{r3.render(strip,Q.qc)})}
 

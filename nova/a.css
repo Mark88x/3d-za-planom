@@ -143,3 +143,4 @@ footer{padding:clamp(28px,3vw,48px) var(--g)}.bk-stamp .br a{display:block}
 #kv.sec{padding-top:0}.axs{padding-top:clamp(76px,8.5vw,148px)}.axs .bk-axis{margin-bottom:clamp(26px,2.6vw,44px)}
 @media(max-width:1000px){.side .h1{order:1;margin-left:var(--g)}.dw{min-height:400px;height:100vw}}
 .dw .kp .hint{display:none}
+#stage[data-v=win] #lab{display:none}#stage.busy[data-v=out]::after{content:"Добудовую район…";position:absolute;left:50%;bottom:16px;transform:translateX(-50%);z-index:4;background:var(--p);color:var(--i);font-size:14px;padding:7px 14px;pointer-events:none}
