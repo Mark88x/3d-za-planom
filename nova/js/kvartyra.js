@@ -33,11 +33,14 @@ async function boot(){
 let ready=0;const dark=()=>document.documentElement.dataset.theme=='dark';addEventListener('theme',()=>{if(ready){D.theme(dark(),260);need=4}});
 const zr=r=>innerWidth<innerHeight?1:r?.86:.93;   // на широкому екрані квартира може трохи заходити за поля
 const ang=r=>{const a=ROOM[r]||ROOM[''],p=innerWidth<innerHeight;return[a[p?3:1]*R,a[p?4:2]*R]};
-function size(){const w=st.clientWidth,q=st.clientHeight,k=Math.min(devicePixelRatio||1,Math.sqrt((small?1.25e6:2.3e6)/(w*q)),2);W=Math.round(w*k);H=Math.round(q*k);D.r.setSize(W,H,false);D.W=w;D.H=q;need=3}
+/* плавність: якщо в русі кадри йдуть повільно, картинка в русі дрібніша, а коли спинилась, знову повна */
+let qf=1,ql=1,qe=16,qn=0,qt=0;
+function plav(t,raw){if(D._mv&&!D.tr){qt=t;if(qf!=ql){qf=ql;size();qe=16;return}if(raw<250)qe+=(raw-qe)*.2;if(qe>21&&ql>.5&&++qn>4){ql=Math.max(.5,ql*.8);qf=ql;size();qe=16;qn=0}}else if(qf<1&&t-qt>180){qf=1;size()}}
+function size(){const w=st.clientWidth,q=st.clientHeight,k=qf*Math.min(devicePixelRatio||1,Math.sqrt((small?1.25e6:2.3e6)/(w*q)),2);W=Math.round(w*k);H=Math.round(q*k);D.r.setSize(W,H,false);D.W=w;D.H=q;need=3}
 /* яку частку полотна закривають верх, панель і смуга: квартира вписується в решту */
 function pad(){const w=st.clientWidth,q=st.clientHeight,b=bar.hidden?0:st.getBoundingClientRect().bottom-bar.getBoundingClientRect().top,ks=!$('ks').hidden&&!phone()?440:0,t=$('top');return[(phone()?t.offsetTop+t.offsetHeight+8:74)/q,ks/w,(b+(phone()&&mode!='item'?52:0))/q,0]}
 let lt=0;
-function loop(t){requestAnimationFrame(loop);const dt=Math.min(.05,(t-lt)/1000);lt=t;if(document.hidden)return;if(hold)spin(dt,t);const mv=D.moving||K.an.length||K.dg;if((D.go||D.tw||cur)&&!$('tip').hidden)$('tip').hidden=true;if(mv||need>0){need--;D.draw(LIGHT,W,H,D.el);marks()}else D.last=0}
+function loop(t){requestAnimationFrame(loop);const raw=t-lt,dt=Math.min(.05,raw/1000);lt=t;if(document.hidden)return;plav(t,raw);if(hold)spin(dt,t);const mv=D.moving||K.an.length||K.dg;if((D.go||D.tw||cur)&&!$('tip').hidden)$('tip').hidden=true;if(mv||need>0){need--;D.draw(LIGHT,W,H,D.el);marks()}else D.last=0}
 addEventListener('resize',()=>{if(!D||!ready)return;size();D.pad=pad();if(D.sh)near(0);need=4});
 
 /* ---------- камера: кімната ⇄ річ ---------- */

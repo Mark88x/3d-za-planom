@@ -1,0 +1,12 @@
+/* поява блоків: вибігають зліва й справа. Ховається лише те, що ще нижче екрана (js/ruh.js) */
+main{overflow-x:clip}@view-transition{navigation:auto}
+@media(prefers-reduced-motion:no-preference){
+.rv{opacity:0;transform:translate3d(var(--rx,0),var(--ry,0),0);will-change:transform,opacity}.rv.in{opacity:1;transform:none;transition:transform 1s cubic-bezier(.16,1.08,.3,1) var(--rd,0s),opacity .5s ease-out var(--rd,0s)}
+@keyframes zl{from{transform:translateX(-22%);opacity:0}}@keyframes sp{from{transform:translateX(22%);opacity:0}}@keyframes zn{from{transform:translateY(26px);opacity:0}}
+.ba{overflow:clip}.ba figure{animation:zl 1s cubic-bezier(.16,1.05,.3,1) backwards}.ba figure+figure{animation-name:sp}.h1>*,.rh>*{animation:zn .8s .25s cubic-bezier(.16,1,.3,1) backwards}.h1 p,.rh p{animation-delay:.33s}.h1 .bs,.rh .ct{animation-delay:.41s}
+.gd li::before{clip-path:inset(0)}.gd li.in::before{animation:gal .5s .45s ease-out backwards}@keyframes gal{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
+.hp .cn{border-image:linear-gradient(var(--a),var(--a)) 1}
+.btn,.rk img,.pp img{transition:transform .35s cubic-bezier(.2,.8,.2,1),background .2s}.btn:active{transform:scale(.97)}@media(hover:hover){.btn:hover{transform:translateY(-2px)}.rk a{overflow:clip}.rk a:hover img{transform:scale(1.03)}}
+}
+@media(prefers-reduced-motion:reduce){::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}}
+.rw .im img[data-f=z_top],.rw #ob,.rw #ov{object-fit:contain}#ov{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:0}#ov.on{opacity:1}

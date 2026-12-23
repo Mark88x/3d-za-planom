@@ -165,7 +165,7 @@ function frame(t){requestAnimationFrame(frame);const dt=min(.05,(t-lt0)/1000),ra
   if(!pts.size&&(abs(vel[0])+abs(vel[1])>.05)){turn(vel[0]*dt*60,vel[1]*dt*60);const k=exp(-dt*(mode=='in'?13:9));vel=[vel[0]*k,vel[1]*k]}
   if(!touched&&!CALM&&mode=='out'){O.a-=dt*.035;dirty=1}
   if(U.e1)look(dt);if(!dirty)return;draw();
-  if(raw>34&&raw<400){if(++slow>40&&pr>1){pr=max(1,pr-.25);slow=0;size()}}else slow=max(0,slow-1)}
+  if(raw>21&&raw<400){if(++slow>14&&pr>.75){pr=max(.75,pr*.82);slow=0;size()}}else slow=max(0,slow-1)}
 size();
 load().then(()=>{FR=Uint8Array.from(atob(NAV.d),c=>c.charCodeAt(0));O={...HOME.out,a:HOME.out.a+(CALM?0:.10)};const h=location.hash;const q=/vseredyni/.test(h)?'in':/dahu/.test(h)?'open':'';flags();look(0);r.compile(sc,cam);draw();cv.classList.add('on');$('#po').classList.add('off');$('#ld').classList.add('off');ui.hidden=false;requestAnimationFrame(frame);if(q)set(q);else{seen.out=1;say(L(TIP.out))}
   window.__b={W,O:()=>O,U,r,set,go,route,cam,tri,get mode(){return mode},get walk(){return walk},look:(m,o)=>{if(m!=mode){mode=m;flags()}Object.assign(m=='in'?W:O,o);tw=null;touched=true;walk=null;look(0);draw()}};console.log('#готово',Math.round(tri),'трикутників')}).catch(e=>{console.error(e);fail(L('Не вдалося завантажити модель.'))});

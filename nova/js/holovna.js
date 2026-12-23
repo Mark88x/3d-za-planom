@@ -1,13 +1,18 @@
 // Головна: обертання готовими кадрами й замовлення готовим повідомленням
 import {L} from './lang.js';import {open} from './foto.js';
-const $=i=>document.getElementById(i),calm=matchMedia('(prefers-reduced-motion:reduce)').matches,N=40;
-/* --- квартира, яку можна крутити --- */
-const sc=$('sc'),ob=$('ob'),F=[ob];let hand=false,at=0,on=false,ld=false;
-const frame=v=>{at=((v%N)+N)%N;const i=F[Math.round(at)%N];if(i&&i.src&&i!=ob&&ob.src!=i.src)ob.src=i.src;else if(Math.round(at)%N==0&&!ob.src.endsWith('00.webp'))ob.src='i/ob/00.webp'};
-async function load(){if(ld)return;ld=true;const O=[...Array(N).keys()].slice(1);let j=0;const go=async()=>{while(j<O.length){const n=O[j++],i=new Image();i.src=`i/ob/${String(n).padStart(2,'0')}.webp`;try{await i.decode();F[n]=i}catch{}}};await Promise.all([go(),go(),go(),go()]);if(!calm){l=performance.now();requestAnimationFrame(loop)}}
-let dr=null,l=0;ob.addEventListener('pointerdown',e=>{dr={x:e.clientX,a:at};hand=true;ob.setPointerCapture(e.pointerId);load()});ob.addEventListener('pointermove',e=>{if(!dr)return;if(Math.abs(e.clientX-dr.x)>4)$('tg').hidden=true;frame(dr.a-(e.clientX-dr.x)/ob.clientWidth*N*.75)});for(const t of['pointerup','pointercancel'])ob.addEventListener(t,()=>{dr=null});
-new IntersectionObserver(e=>{on=e[0].isIntersecting;if(on)load()},{rootMargin:'200px'}).observe(sc);
-function loop(t){if(hand)return;requestAnimationFrame(loop);const d=Math.min(50,t-l);l=t;if(on&&!document.hidden)frame(at+d/14000*N)}
+const $=i=>document.getElementById(i),calm=matchMedia('(prefers-reduced-motion:reduce)').matches,N=120;
+/* --- квартира, яку можна крутити: саме крутиться відео, у руках окремі кадри --- */
+const sc=$('sc'),ob=$('ob'),ov=$('ov'),F=[ob];let at=0,on=false,ld=null,dr=null,bk=0;
+const near=n=>{for(let d=0;d<N/2;d++)for(const q of[n+d,n-d]){const i=F[(q+N)%N];if(i)return i}},frame=v=>{at=((v%N)+N)%N;const s=near(Math.round(at)%N).src;if(ob.src!=s)ob.src=s};
+F[0]=Object.assign(new Image(),{src:ob.src});
+const load=()=>ld??=(async()=>{const O=[];for(const st of[12,4,1])for(let n=0;n<N;n+=st)if(n&&!O.includes(n))O.push(n);let j=0;const go=async()=>{while(j<O.length){const n=O[j++],i=new Image();i.src=`i/ob/${String(n).padStart(3,'0')}.webp`;try{await i.decode();F[n]=i;if(dr)frame(at)}catch{}}};await Promise.all([1,2,3,4,5,6].map(go))})();
+const play=()=>{if(calm||!on||dr||document.hidden)return;ov.play().then(()=>ov.classList.add('on')).catch(()=>{})};
+sc.style.cursor='grab';sc.addEventListener('pointerenter',load,{once:true});
+ob.addEventListener('pointerdown',e=>{clearTimeout(bk);if(ov.classList.contains('on')&&ov.duration)at=ov.currentTime/ov.duration*N;ov.pause();dr={x:e.clientX,a:at};load();frame(at);ov.classList.remove('on');ob.setPointerCapture(e.pointerId)});
+ob.addEventListener('pointermove',e=>{if(!dr)return;if(Math.abs(e.clientX-dr.x)>4)$('tg').hidden=true;frame(dr.a-(e.clientX-dr.x)/ob.clientWidth*N*.75)});
+for(const t of['pointerup','pointercancel'])ob.addEventListener(t,()=>{if(!dr)return;dr=null;bk=setTimeout(()=>{if(calm||!ov.duration)return;ov.currentTime=at/N*ov.duration;ov.addEventListener('seeked',play,{once:true})},3500)});
+new IntersectionObserver(e=>{on=e[0].isIntersecting;if(on){if(!ov.src&&!calm)ov.src='i/ob/kolo.mp4';if(!dr)play()}else ov.pause()},{rootMargin:'150px'}).observe(sc);
+document.addEventListener('visibilitychange',()=>document.hidden?ov.pause():play());
 /* --- замовлення --- */
 const fz=$('fz'),rr=$('rr'),grn=n=>String(n).replace(/\B(?=(\d{3})+$)/g,'\u00a0')+'\u00a0'+L('грн');let pw='';const mem={m:50,k:2};
 function calc(){const q=new FormData(fz),w=q.get('w'),pf=q.get('p'),r=w=='Фото кімнат';if(w!=pw){pw=w;$('rg').hidden=w=='3D-план згори';Object.assign(rr,r?{min:1,max:8,step:1}:{min:20,max:300,step:5});rr.value=r?mem.k:mem.m}
