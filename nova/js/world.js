@@ -112,7 +112,7 @@ float sun(vec3 P){if(csL.w<.5)return 1.;vec3 w=(uCw*vec4(P,1.)).xyz;for(int i=0;
   /* ---------- місце й клітинки ---------- */
   quads(){const sm=this.small,rc=n=>[n.x,n.y,n.x+n.s,n.y+n.s],me=this,tiles=n=>this.tiles(n);
     return[new Quad({S:400,l:1,far:[sm?270:560],cov:sm?.8:.86,w:.8,tag:tiles,make:n=>n.want?this.E.steps(rc(n),this.G,{lod:n.l}):none(),drop:g=>{this.E.dispose(g);g.removeFromParent()},flip:(n,on)=>this.V.bays(n.x+','+n.y+','+n.l,on?n.g.userData.bays:null),add:1}),
-      new Quad({S:400,l:2,far:sm?[170,470]:[330,900],cov:1,w:1,tag:n=>{let c=0;const m=n.s/100,i0=round(n.x/100),j0=round(n.y/100);for(let i=0;i<m;i++)for(let j=0;j<m;j++)c+=(this.hx.get((i0+i)+','+(j0+j))||[]).length;const b=this.ob;return c+(b&&this.in(b,n)?'o'+b.id:'')},make:n=>this.houses(n),drop:g=>{for(const h of[...g.children])this.H.dispose(h);g.removeFromParent()},add:1}),
+      new Quad({S:400,l:2,far:sm?[170,470]:[290,900],cov:1,w:1,tag:n=>{let c=0;const m=n.s/100,i0=round(n.x/100),j0=round(n.y/100);for(let i=0;i<m;i++)for(let j=0;j<m;j++)c+=(this.hx.get((i0+i)+','+(j0+j))||[]).length;const b=this.ob;return c+(b&&this.in(b,n)?'o'+b.id:'')},make:n=>this.houses(n),drop:g=>{for(const h of[...g.children])this.H.dispose(h);g.removeFromParent()},add:1}),
       new Quad({S:200,l:0,far:[],cov:sm?.7:.76,w:1.1,tag(n){const f=sm?300:520;n.lo=n.d>f*(n.lo?.88:1)?1:0;const t=tiles(n);return t&&t+'/'+n.lo},make:n=>n.want?this.F.steps(rc(n),this.G,{lod:n.lo}):none(),drop:g=>this.F.dispose(g)})]}
   in(b,n){const x=b.c[0],y=b.c[1];return x>=n.x&&x<n.x+n.s&&y>=n.y&&y<n.y+n.s}
   tiles(n){const G=this.G,N=16384,m=45,a=floor((G.wx+(n.x-m)/G.C)*N),b=floor((G.wx+(n.x+n.s+m)/G.C)*N),c=floor((G.wy-(n.y+n.s+m)/G.C)*N),d=floor((G.wy-(n.y-m)/G.C)*N);let o='';for(let i=a;i<=b;i++)for(let j=c;j<=d;j++)if(this.tl.has(i+'/'+j))o+=i%10+''+j%10+',';return o}
@@ -162,7 +162,7 @@ float sun(vec3 P){if(csL.w<.5)return 1.;vec3 w=(uCw*vec4(P,1.)).xyz;for(int i=0;
   lights(v){if(this.U.lit.value!==v){this.U.lit.value=v;this.rev++}}
   season(D){const s=seasonAt(D.m,D.d),U=this.U;if(abs(U.sn.value-s.sn)+abs(U.lf.value-s.lf)+abs(U.lc.value.r-s.lc.r)+abs(U.lc.value.g-s.lc.g)<1e-3)return;U.sn.value=s.sn;U.lf.value=s.lf;U.lc.value.copy(s.lc);for(const q of this.sh.c)q.dirty=true;this.light()}
   // удень трохи стриманіше, щоб світлі стіни не вигоряли; у сутінках око відкривається ширше, ніж розрахунок неба
-  exposure(alt){return(Sky.skyExp?Sky.skyExp(alt):1.15+.35*(1-ss(8,38,alt))+.55*(1-ss(-9,1,alt)))*(1-.11*ss(3,16,alt))*(1+.42*ss(1,-3,alt)*(1-ss(-6,-14,alt)))}
+  exposure(alt){return(Sky.skyExp?Sky.skyExp(alt):1.15+.35*(1-ss(8,38,alt))+.55*(1-ss(-9,1,alt)))*(1-.11*ss(14,34,alt))*(1-.09*this.U.sn.value*ss(2,12,alt))*(1+.55*ss(3,-2,alt)*(1-ss(-6,-14,alt)))}
 
   /* ---------- кадр ---------- */
   haze(d){const f=this.small?1150+d*.9:2250+d*.9,F=this.s.fog;hzA[3]=1/(11500+max(0,d-300)*9);hzA[7]=420;hzA[8]=f*.64;hzA[9]=f;F.near=f*.3;F.far=f}
@@ -184,7 +184,7 @@ float sun(vec3 P){if(csL.w<.5)return 1.;vec3 w=(uCw*vec4(P,1.)).xyz;for(int i=0;
       s.fragmentShader=s.fragmentShader.replace('#include <common>',`#include <common>
 varying vec2 vp;uniform float uNt,uLt,uE;uniform vec3 uSk;float bx(vec2 p,vec4 b,float w){vec2 a=smoothstep(b.xy-w,b.xy+w,p)*(1.-smoothstep(b.zw-w,b.zw+w,p));return a.x*a.y;}`).replace('#include <color_fragment>',`#include <color_fragment>
 float w=max(length(fwidth(vp))*.5,.004);vec4 A=vec4(.65,.05,3.35,2.38),B=vec4(5.,.80,6.8,2.38);float o=max(bx(vp,A,w),bx(vp,B,w)),g=0.;for(int i=0;i<3;i++){float x=.65+float(i)*.9;g=max(g,bx(vp,vec4(x+.07,.13,x+.83,2.30),w));}for(int i=0;i<2;i++){float x=5.+float(i)*.9;g=max(g,bx(vp,vec4(x+.07,.88,x+.83,2.30),w));}
-vec2 q=vp.x<4.?(vp-A.xy)/(A.zw-A.xy):(vp-B.xy)/(B.zw-B.xy);diffuseColor.rgb=mix(vec3(.60,.545,.455)*(.94+.06*step(.02,fract(vp.y*1.4))),vec3(.62,.61,.585),o);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.05),g);float cu=smoothstep(.30,.18,min(q.x,1.-q.x));vec3 wm=mix(vec3(1.,.66,.33),vec3(1.,.80,.56),cu)*(.55+.55*q.y+.35*cu);`).replace('#include <emissivemap_fragment>','totalEmissiveRadiance+=g*(wm*uE*mix(.05,mix(.012,1.05,uLt),uNt)+uSk*.07*(1.-uNt));')};
+vec2 q=vp.x<4.?(vp-A.xy)/(A.zw-A.xy):(vp-B.xy)/(B.zw-B.xy);diffuseColor.rgb=mix(vec3(.60,.545,.455)*(.94+.06*step(.02,fract(vp.y*1.4))),vec3(.62,.61,.585),o);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.05),g);float cu=smoothstep(.30,.18,min(q.x,1.-q.x));vec3 wm=mix(vec3(1.,.66,.33),vec3(1.,.80,.56),cu)*(.55+.55*q.y+.35*cu);`).replace('#include <emissivemap_fragment>','totalEmissiveRadiance+=g*(wm*uE*mix(.05,mix(.012,1.05,uLt),uNt)+uSk*.03*(1.-uNt));')};
     const p=new T.Mesh(g,m);p.receiveShadow=true;p.layers.set(2);G.add(p);
     /* рамка: у світі 14 см, але ніколи не тонша за два пікселі */
     const P=[],D=[],I=[],x=3.82,y0=-.08,y1=2.9,c=[[-x,y0],[x,y0],[x,y1],[-x,y1]];for(let i=0;i<4;i++)for(const s of[-1,1]){P.push(c[i][0],c[i][1],-.05);D.push(sgn(c[i][0])*s,(i>1?1:-1)*s,s)}for(let i=0;i<4;i++){const a=i*2,b=(i+1)%4*2;I.push(a,a+1,b,b,a+1,b+1)}

@@ -161,7 +161,7 @@ function build(d,M,X,lod,small,G,at){                                       // M
     if(!lod||d.own||lod==1&&!small&&pa>.3)for(const r of R){const w=d.k=='shed'?.1:.32,o=offset(r,-.06),n=offset(r,w);M.plain(d.cap,1);ring(M,o,n,H+pa+.05,1);if(!lod){loop(M,o,H+pa-.06,H+pa+.05);hi&&ring(M,o,r,H+pa-.06,-1,.6);if(pa>.15){M.plain(CON,0,.85);for(let i=0,l=n.length;i<l;i++){const p=n[(i+1)%l],e=n[i];M.w(...p,...e,H,H+pa+.05,0,0,0,0,.7)}}}}}
   if(k=='shop'&&d.A>=600&&!roof){M.plain(d.sg,4,.8);for(const r of R){const o=offset(r,-.05);loop(M,o,H-.55,H+d.pa-(lod?0:.07));if(!lod)ring(M,o,r,H-.55,-1,.6)}}
   /* карниз */
-  if(!lod&&(k=='old'||k=='brick'||k=='public')&&!b.m)for(const r of R){const c=k=='old'?tc:CON,st=k=='old'?small?[[.40,-.40,.04]]:[[.16,-.62,-.34],[.36,-.34,-.10],[.48,-.10,.04]]:[[.22,-.16,.02]];for(const[o,a,z]of st){const g=offset(r,-o);M.plain(c,0,1.12);loop(M,g,H+a,H+z);hi&&ring(M,g,r,H+a,-1,.5);ring(M,g,r,H+z,1)}}
+  if(!lod&&(k=='old'||k=='brick'||k=='public')&&!b.m)for(const r of R){const c=k=='old'?tc:CON,st=k=='old'?small?[[.40,-.40,.04]]:[[.16,-.62,-.34],[.36,-.34,-.10],[.48,-.10,.04]]:[[.22,-.16,.02]];for(const[o,a,z]of st){const g=offset(r,-o);M.plain(c,0,1.);loop(M,g,H+a,H+z);hi&&ring(M,g,r,H+a,-1,.5);M.plain(MET,0,.9);ring(M,g,r,H+z,1)}}   /* згори карниз накритий бляхою: інакше кожен дах обведено білим */
   /* стояки балконів, під'їзди, кондиціонери */
   const lift=[];
   for(const r of runs){if(r.E.length>1&&r.L/r.E.length<MU*1.2||!r.n)continue;let s=r.mg+r.mw/2;
