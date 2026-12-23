@@ -19,6 +19,6 @@ html{scroll-behavior:smooth;scroll-padding-top:76px}.hp{line-height:1.5}.hp sect
 .ff{display:flex;justify-content:space-between;padding:22px var(--g);background:var(--i);color:#a89f91;font-size:var(--f4);border-top:1px solid #4a443c}.hp .btn.lt:hover{background:var(--w)}
 @media(max-width:1000px){.ps{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.kk{grid-template-columns:repeat(2,minmax(0,1fr))}.pt,.hp .zm{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:760px){.top{grid-template-columns:minmax(0,1fr);min-height:0;padding-top:16px;gap:14px}.top h1{font-size:34px}.ld{margin-top:14px}.bs{margin-top:20px}.sc{max-height:none;margin:0 calc(-1*var(--g));width:auto}.kr button{font-size:var(--f4);gap:6px}.ps,.mo,.kk{grid-template-columns:minmax(0,1fr);gap:36px}.kk{gap:26px}.vs{grid-template-columns:minmax(0,1fr)}.hp .fl{height:auto;display:flex;flex-direction:column}.fl img{position:static;aspect-ratio:4/3}.fl #vc{position:absolute;inset:0 0 auto;height:auto}.fl button{position:static;margin:12px var(--g) 0;border:1px solid var(--i)}.fl p{position:static;padding:10px var(--g) 0}.ch span{padding:0 16px}.ff{padding-bottom:28px}}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.sc img,.fl #vc{transition:none}}
+html.calm{scroll-behavior:auto}html.calm .sc img,html.calm .fl #vc{transition:none}
 @media(max-width:760px){.tg{bottom:auto;top:4px}body.hp{background:linear-gradient(var(--p) 50%,var(--i) 50%)}.hp main{background:var(--p)}}
 .ko .z{color:var(--t)!important;border:0!important;font-size:var(--f4)}

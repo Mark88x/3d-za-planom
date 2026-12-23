@@ -1,7 +1,7 @@
 // Екран «Район»: справжні будинки навколо квартири, пошук адреси й п'ять головних чисел. Нічого гортати не треба.
 import * as T from 'three';
 import {World} from './world.js';import {Geo} from './geo.js';import {Walk} from './route.js';import {places,around} from './poi.js';import {Labels} from './labels.js';import {Orbita} from './orbita.js';import {Analiz} from './analiz.js';import {sunAt,toMs,kyivNow} from './sun.js';import {find,adr,esc} from './find.js';import {fetchRelief,use} from './relief.js';import {L,lang} from './lang.js';import {P,pre} from './perek.js';
-const $=i=>document.getElementById(i),small=innerWidth<=760,calm=matchMedia('(prefers-reduced-motion:reduce)').matches,cv=$('cv');
+const $=i=>document.getElementById(i),small=innerWidth<=760,calm=document.documentElement.classList.contains('calm'),cv=$('cv');
 const now=kyivNow(),H={lat:49.803796,lng:24.00451,f:null,az:180};{const h=new URLSearchParams(location.hash.slice(1)),n=k=>{const v=parseFloat(h.get(k));return isFinite(v)?v:null};if(n('lat')&&n('lng')){H.lat=n('lat');H.lng=n('lng');H.f=n('f')}}
 let r,W,cam,lab,G=null,b=null,job=0,dpr=Math.min(devicePixelRatio||1,small?1.25:1.4),night=false,sel=null,all=[],walk=null;
 try{r=new T.WebGLRenderer({canvas:cv,antialias:false,powerPreference:'high-performance'});r.toneMapping=T.AgXToneMapping;r.shadowMap.enabled=true;r.shadowMap.type=T.PCFSoftShadowMap;r.shadowMap.autoUpdate=false}catch(e){$('msg').textContent=L('Цей браузер не показує 3D. Відкрийте сторінку в Chrome.')}

@@ -4,7 +4,7 @@ import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {DRACOLoader} from 'three/addons/loaders/DRACOLoader.js';
 import {L,lang} from './lang.js';
 const $=q=>document.querySelector(q),B=new URL('../i/bud3d/',import.meta.url).href,{PI,sin,cos,min,max,abs,hypot,atan2,exp,sqrt}=Math,cl=(x,a,b)=>min(b,max(a,x)),mix=(a,b,t)=>a+(b-a)*t,sm=t=>t*t*(3-2*t);
-const st=$('#st'),ui=$('#ui'),tip=$('#tip'),fa=$('#fa'),MOB=matchMedia('(pointer:coarse)').matches||innerWidth<761,CALM=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const st=$('#st'),ui=$('#ui'),tip=$('#tip'),fa=$('#fa'),MOB=matchMedia('(pointer:coarse)').matches||innerWidth<761,CALM=document.documentElement.classList.contains('calm');
 // кімнати: назва, місце камери (план, м), куди дивитись
 const RM=[['Вітальня',4.55,8.1,1.35,3.6],['Кухня',1.55,3.55,4.6,.6],['Спальня',10.75,5.75,13.0,7.7],['Дитяча',11.8,3.05,13.2,.4],['Гостьова',9.2,3.1,8.7,.4],['Санвузол',6.3,3.15,6.5,.4],['Хол',7.4,7.6,6.9,3.8],['Тераса',-3.0,7.9,-.6,2.0]];
 const fail=t=>{$('#ld').innerHTML=`<p>${t}</p><a href="index.html#zamovyty">${L('Напишіть нам, покажемо самі')}</a>`;if(lang!='uk')$('#ld a').href=lang+'/index.html#zamovyty';$('#ld').classList.remove('off')};

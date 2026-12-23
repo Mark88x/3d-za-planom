@@ -24,4 +24,4 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
  #ui{bottom:34px;gap:8px}#md{width:calc(100% - 2*var(--g))}#md button{flex:1;padding:0 6px;min-height:50px}#rm{border-left:0;border-right:0}#rm button{min-height:46px;padding:0 15px}
  #no{display:block;left:0;right:0;bottom:0;margin:0;max-width:none;text-align:center;padding:5px 10px;font-size:12px;background:none}#no span{display:none}.ins #no{left:50%;right:auto;width:max-content;transform:translateX(-50%);background:var(--p);padding:2px 10px;bottom:3px}#tip{bottom:96px;font-size:14px}.ins #tip{bottom:150px}}
 @media(max-height:480px){#what p,#no{display:none}#ui{bottom:8px;gap:4px}#md button,#rm button{min-height:42px}}
-@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+html.calm *{transition:none!important}

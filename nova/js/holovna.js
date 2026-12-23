@@ -1,6 +1,6 @@
 // Головна: обертання готовими кадрами й замовлення готовим повідомленням
 import {L} from './lang.js';import {open} from './foto.js';
-const $=i=>document.getElementById(i),calm=matchMedia('(prefers-reduced-motion:reduce)').matches,N=120;
+const $=i=>document.getElementById(i),calm=document.documentElement.classList.contains('calm'),N=120;
 /* --- квартира, яку можна крутити: саме крутиться відео, у руках окремі кадри --- */
 const sc=$('sc'),ob=$('ob'),ov=$('ov'),F=[ob];let at=0,on=false,ld=null,dr=null,bk=0;
 const near=n=>{for(let d=0;d<N/2;d++)for(const q of[n+d,n-d]){const i=F[(q+N)%N];if(i)return i}},frame=v=>{at=((v%N)+N)%N;const s=near(Math.round(at)%N).src;if(ob.src!=s)ob.src=s};

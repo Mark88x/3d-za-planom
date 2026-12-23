@@ -6,7 +6,7 @@ import {PlaceMap} from './map.js';
 import {Analiz,signs} from './analiz.js';
 import {adr,esc,find} from './find.js';
 import {P,pre,miss} from './perek.js';
-const $=i=>document.getElementById(i),small=innerWidth<=760,calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const $=i=>document.getElementById(i),small=innerWidth<=760,calm=document.documentElement.classList.contains('calm');
 const KN={fact:['Факт','відкриті дані з джерелом'],calc:['Розрахунок','порахував сайт, метод названо'],typ:['Типове','так зазвичай у будинках цієї доби']};
 const ORD=['house','shum','shliakh','radius','povitria','roky','voda','vyd','teplo','merezhi','istoria','ohliad'];
 let job=0,map=null,G=null,b=null,Z=null,secs=new Map(),lay=null,H={};

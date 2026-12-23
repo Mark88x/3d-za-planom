@@ -1,7 +1,7 @@
 // Спільний стан сторінки: коли, де, який бік і поверх, яка кімната, де горить світло. І сонячні розрахунки для двох вікон квартири.
 import {sunAt,moonAt,toMs,kyivNow,dayCurve} from './sun.js';
 export const $=i=>document.getElementById(i),A=(q,r=document)=>[...r.querySelectorAll(q)],R=Math.PI/180,now=kyivNow(),
-  calm=matchMedia('(prefers-reduced-motion:reduce)').matches,small=innerWidth<820||matchMedia('(pointer:coarse)').matches;
+  calm=document.documentElement.classList.contains('calm'),small=innerWidth<820||matchMedia('(pointer:coarse)').matches;
 export const esc=t=>String(t).replace(/[<>&"]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;'}[c])),norm=a=>(a%360+360)%360,cl=(x,a,b)=>Math.max(a,Math.min(b,x)),
   ang=(a,b)=>((a-b+540)%360+360)%360-180,                                  // на скільки a правіше за b, −180..180
   ss=(a,b,x)=>{x=cl((x-a)/(b-a),0,1);return x*x*(3-2*x)},txt=(e,t)=>{if(e&&e.textContent!=t)e.textContent=t},phone=()=>innerWidth<=560,

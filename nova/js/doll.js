@@ -105,7 +105,7 @@ o=vec4(1.-.92*A/16.,1.-.92*g/16.,1.-min(1.,1.6*B/W),hw>0.?h/hw/2.7:0.);}`;
 const LV=`precision highp float;in vec4 aQ;out float s;out float al;void main(){s=aQ.w;al=1.;gl_Position=projectionMatrix*viewMatrix*vec4(aQ.xyz,1.);}`,LF=`precision highp float;in float s;in float al;uniform float op;out vec4 o;void main(){if(fract(s*11.)>.62)discard;o=vec4(.52,.47,.40,op);}`;
 export class Doll{
   constructor(r,small,base='d/'){Object.assign(this,{r,small,base,ready:false,on:{},v:0,room:null,W:1300,H:820,hvId:-1});this.vt=0;this.vv=0;this.fk=0;this.fo=null;this.cam=new T.PerspectiveCamera(26,1.5,.4,80);this.cam.up.set(0,0,1);
-    this.c={az:Math.atan2(-8.6,-5.2),el:46*R,z:1,x:3.7,y:-3.2,h:.55,...{}};this.go=null;this.w=[0,0,0,0];this.va=0;this.ve=0;this.auto=!matchMedia('(prefers-reduced-motion: reduce)').matches;this.t=0;this.rf=0;this.last=0;this.sn=this.sN=0}
+    this.c={az:Math.atan2(-8.6,-5.2),el:46*R,z:1,x:3.7,y:-3.2,h:.55,...{}};this.go=null;this.w=[0,0,0,0];this.va=0;this.ve=0;this.auto=!document.documentElement.classList.contains('calm');this.t=0;this.rf=0;this.last=0;this.sn=this.sN=0}
   load(){return this.p??=this._load().catch(e=>{this.p=null;throw e})}
   async _load(){const B=this.base,js=u=>fetch(B+u,{cache:'no-cache'}).then(r=>{if(!r.ok)throw Error(u);return r}),J=await(await js('flat.json')).json();this.J=J;
     const O=fetch(B+'../i/objects.json',{cache:'no-cache'}).then(r=>r.ok?r.json():[]).catch(()=>[]);const gz=await js('flat.bin.gz'),raw=new Uint8Array(await new Response(gz.headers.get('content-encoding')=='gzip'?gz.body:gz.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());

@@ -49,4 +49,4 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
  #ks{left:0;width:auto;top:10%;border:0;border-top:1px solid var(--i);padding:0 18px 24px;animation:up .28s ease-out}@keyframes up{from{transform:translateY(80px);opacity:0}}#ks .kh{min-height:60px}#ks::before{content:""}}
 @media(max-width:760px) and (max-height:780px){.ro{padding:8px 14px 8px}.ro button{width:112px}.ro .t{height:70px}.ro.wide button{width:140px}.ro.wide .t{height:92px}.ro b{margin-top:5px}.hd,.hd .ok{min-height:52px}}
 @media(max-width:409px){#no:not(.on){left:0;width:94px;padding:0 0 0 4px;font-size:13px}#top{gap:8px 6px}#sum{font-size:15px;padding:0 6px 0 4px}#ko{padding:0 8px;font-size:15px}#zm{padding:0 9px;font-size:15px}.rw button{padding:0 4px}.rw .x{padding:0 10px}}
-@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+html.calm *{animation:none!important;transition:none!important}

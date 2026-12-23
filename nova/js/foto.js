@@ -3,7 +3,7 @@ import {L,lang} from './lang.js';
 const PL=new Set(['z_plan','bud_plan']);
 let D=null,S,ti,no,pv,nx,G=[],back=null;
 export const src=f=>`i/${PL.has(f)&&lang!='uk'?f+'_'+lang:f}.webp`;
-const at=()=>Math.round(S.scrollLeft/(S.clientWidth||1)),go=(i,b)=>S.scrollTo({left:i*S.clientWidth,behavior:b||(matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth')});
+const at=()=>Math.round(S.scrollLeft/(S.clientWidth||1)),go=(i,b)=>S.scrollTo({left:i*S.clientWidth,behavior:b||(document.documentElement.classList.contains('calm')?'instant':'smooth')});
 function mk(){D=document.createElement('dialog');D.id='lb';D.setAttribute('aria-label',L('Фото на весь екран'));D.innerHTML=`<div class="lbs"></div><button type="button" class="ar" data-d="-1" aria-label="${L('Попередній кадр')}"></button><button type="button" class="ar" data-d="1" aria-label="${L('Наступний кадр')}"></button><div class="lbf"><b></b><output></output><button type="button" aria-label="${L('Закрити')}">×</button></div>`;document.body.append(D);
   S=D.firstChild;ti=D.querySelector('b');no=D.querySelector('output');[pv,nx]=D.querySelectorAll('.ar');pv.onclick=()=>go(at()-1);nx.onclick=()=>go(at()+1);D.querySelector('.lbf button').onclick=()=>D.close();S.onscroll=sy;S.onclick=e=>{if(e.target.tagName!='IMG')D.close()};
   D.onkeydown=e=>{const d={ArrowLeft:-1,ArrowRight:1}[e.key];if(d){e.preventDefault();go(Math.max(0,Math.min(G.length-1,at()+d)))}};D.onclose=()=>{document.documentElement.style.overflow='';back?.focus({preventScroll:true})};addEventListener('resize',()=>D.open&&go(cur,'instant'))}

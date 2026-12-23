@@ -6,7 +6,7 @@ import {Konst} from './konst.js';
 import {Kosht,grn} from './kosht.js';
 import {L as Tr,lang} from './lang.js';
 const $=i=>document.getElementById(i),E='\u00a0',R=Math.PI/180,h=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])),cl=(x,a,b)=>Math.min(b,Math.max(a,x));
-const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,small=Math.min(innerWidth,innerHeight)<700||matchMedia('(pointer:coarse)').matches&&innerWidth<1000,phone=()=>innerWidth<=760,MS=calm?0:800;
+const calm=document.documentElement.classList.contains('calm'),small=Math.min(innerWidth,innerHeight)<700||matchMedia('(pointer:coarse)').matches&&innerWidth<1000,phone=()=>innerWidth<=760,MS=calm?0:800;
 /* мова: назви речей і варіантів лежать у даних українською, тут вони перекладаються словником сторінки; розміри — за словами й одиницями */
 const uk=lang=='uk',UAH=uk?'грн':'UAH',lc=t=>lang=='de'?t:t.toLowerCase(),cap=t=>t[0].toUpperCase()+t.slice(1),lk=u=>(uk?'':lang+'/')+u;
 const NM=t=>{if(uk||!t)return t||'';const a=Tr(t);if(a!=t)return a;const i=t.indexOf(', ');return i<0?t:Tr(t.slice(0,i))+', '+(q=>lang=='de'?q:q[0].toLowerCase()+q.slice(1))(Tr(cap(t.slice(i+2))))};
